@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173d32">
+<title>Silid Aklatan ni Juan</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#173d32;--green2:#245b49;--paper:#f5f4ef;--ink:#1d2924;--muted:#66736c;--line:#e1e5df;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:22px max(18px,calc((100% - 980px)/2)) 24px}
+.brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8}.title{font-family:Georgia,serif;font-size:30px;margin:8px 0 4px}.subtitle{opacity:.82;font-size:13px}
+main{max-width:980px;margin:22px auto;padding:0 16px 50px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}
+input,select{background:white;color:var(--ink);min-width:0}#search{flex:1;min-width:190px}
+button{background:var(--green);color:white;border:0;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--green);border:1px solid var(--line)}button.danger{background:#9b3434}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}
+h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f3f6f2;border-radius:12px;padding:14px}.stat strong{display:block;font-size:24px;color:var(--green)}
+.book{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.book:last-child{border:0}.book h3{font-size:16px;margin:0 0 4px}.pill{font-size:12px;padding:5px 9px;border-radius:20px;background:#e5f3e9;color:#205c37;white-space:nowrap;height:max-content}.pill.out{background:#fbe9e7;color:#8b3029}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row input{flex:1}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#fff5dc;color:#70551b;font-size:13px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.book{align-items:flex-start}.title{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Seminary Library</div>
+  <div class="title">Silid Aklatan ni Juan</div>
+  <div class="subtitle">A shared library catalogue and management system</div>
+</header>
+<main>
+  <section class="stats">
+    <div class="stat"><strong id="titleCount">—</strong><span class="muted">Book titles</span></div>
+    <div class="stat"><strong id="copyCount">—</strong><span class="muted">Total copies</span></div>
+    <div class="stat"><strong id="availableCount">—</strong><span class="muted">Available copies</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <input id="search" placeholder="Search title, author, or category">
+      <select id="category"><option value="">All categories</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select>
+      <button class="secondary" id="refresh">Refresh</button>
+    </div>
+    <h2>Book catalogue</h2>
+    <div id="catalogue"><p class="muted">Loading catalogue…</p></div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><h2 style="margin-bottom:3px">Staff sign in</h2><div class="muted">For librarians and formators</div></div>
+      <button class="secondary" id="showLogin">Sign in</button>
+    </div>
+    <div id="loginBox" class="hidden" style="margin-top:14px">
+      <div class="row"><input id="email" type="email" autocomplete="username" placeholder="Staff email"><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+      <div class="row" style="margin-top:9px"><button id="login">Sign in</button><button class="secondary" id="cancelLogin">Cancel</button></div>
+    </div>
+    <div id="staffBox" class="hidden">
+      <p id="staffMessage"></p>
+      <button class="secondary" id="logout">Sign out</button>
+    </div>
+    <div class="notice">Seminarian name-and-PIN sign-in will be connected in the next development stage. Borrower names are not displayed in this public catalogue.</div>
+  </section>
+  <p class="muted" style="text-align:center">Silid Aklatan ni Juan · Library records are shared across devices</p>
+</main>
+<script>
+const SUPABASE_URL = "https://zpldlknxbrwkilywssdg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_A9aIQsrnkJ1mquYDge2hyw_ZfwOR1i6";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let books = [];
+
+const el = id => document.getElementById(id);
+function escapeHTML(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadBooks(){
+  el("catalogue").innerHTML='<p class="muted">Loading catalogue…</p>';
+  const {data,error}=await db.rpc("get_book_availability");
+  if(error){el("catalogue").innerHTML='<p class="muted">Could not load the catalogue. Please refresh or check database permissions.</p>';console.error(error);return;}
+  books=data||[];
+  el("titleCount").textContent=books.length;
+  el("copyCount").textContent=books.reduce((n,b)=>n+Number(b.total_copies||0),0);
+  el("availableCount").textContent=books.reduce((n,b)=>n+Number(b.available_copies||0),0);
+  renderBooks();
+}
+function renderBooks(){
+  const q=el("search").value.trim().toLowerCase(), cat=el("category").value;
+  const found=books.filter(b=>(!cat||b.category===cat)&&[b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(!found.length){el("catalogue").innerHTML='<p class="muted">No matching books found.</p>';return;}
+  el("catalogue").innerHTML=found.map(b=>{
+    const n=Number(b.available_copies||0), ok=n>0;
+    return `<article class="book"><div><h3>${escapeHTML(b.title)}</h3><div class="muted">${escapeHTML(b.author)} · ${escapeHTML(b.category||"Uncategorized")}</div><div class="muted">${escapeHTML(b.shelf_location||"Shelf not specified")}</div></div><div style="text-align:right"><span class="pill ${ok?"":"out"}">${ok?"Available":"Currently borrowed / unavailable"}</span><div class="muted" style="margin-top:6px">${n} available</div></div></article>`;
+  }).join("");
+}
+el("search").addEventListener("input",renderBooks);
+el("category").addEventListener("change",renderBooks);
+el("refresh").addEventListener("click",loadBooks);
+el("showLogin").addEventListener("click",()=>{el("loginBox").classList.toggle("hidden");});
+el("cancelLogin").addEventListener("click",()=>el("loginBox").classList.add("hidden"));
+el("login").addEventListener("click",async()=>{
+  const email=el("email").value.trim(),password=el("password").value;
+  if(!email||!password){alert("Enter your staff email and password.");return;}
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){alert(error.message);return;}
+  await showSession(data.user);
+});
+async function showSession(user){
+  const {data:roleRow,error}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(error||!roleRow){await db.auth.signOut();alert("This account has no assigned staff role.");return;}
+  el("loginBox").classList.add("hidden");el("showLogin").classList.add("hidden");
+  el("staffBox").classList.remove("hidden");
+  el("staffMessage").textContent=`Signed in as ${roleRow.role}. The management dashboard will be added in the next stage.`;
+}
+el("logout").addEventListener("click",async()=>{await db.auth.signOut();el("staffBox").classList.add("hidden");el("showLogin").classList.remove("hidden");});
+db.auth.getSession().then(({data})=>{if(data.session)showSession(data.session.user);});
+loadBooks();
+</script>
+</body>
+</html>
