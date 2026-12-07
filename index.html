@@ -12,16 +12,16 @@
 header{background:var(--green);color:white;padding:22px max(18px,calc((100% - 980px)/2)) 24px}
 .brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8}.title{font-family:Georgia,serif;font-size:30px;margin:8px 0 4px}.subtitle{opacity:.82;font-size:13px}
 main{max-width:980px;margin:22px auto;padding:0 16px 50px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}
-input,select{background:white;color:var(--ink);min-width:0}#search{flex:1;min-width:190px}
-button{background:var(--green);color:white;border:0;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--green);border:1px solid var(--line)}button.danger{background:#9b3434}
+input,select,textarea,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line);width:100%}
+input,select,textarea{background:white;color:var(--ink);min-width:0}textarea{min-height:80px;resize:vertical}#search{flex:1;min-width:190px;width:auto}
+button{background:var(--green);color:white;border:0;font-weight:600;cursor:pointer;width:auto}button.secondary{background:white;color:var(--green);border:1px solid var(--line)}button.danger{background:#9b3434}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}
 h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f3f6f2;border-radius:12px;padding:14px}.stat strong{display:block;font-size:24px;color:var(--green)}
 .book{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.book:last-child{border:0}.book h3{font-size:16px;margin:0 0 4px}.pill{font-size:12px;padding:5px 9px;border-radius:20px;background:#e5f3e9;color:#205c37;white-space:nowrap;height:max-content}.pill.out{background:#fbe9e7;color:#8b3029}
 .row{display:flex;gap:9px;flex-wrap:wrap}.row input{flex:1}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#fff5dc;color:#70551b;font-size:13px;margin:12px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.book{align-items:flex-start}.title{font-size:26px}}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}.field.full{grid-column:1/-1}.form-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.book{align-items:flex-start}.title{font-size:26px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -60,8 +60,28 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
       <p id="staffMessage"></p>
       <button class="secondary" id="logout">Sign out</button>
     </div>
-    <div class="notice">Seminarian name-and-PIN sign-in will be connected in the next development stage. Borrower names are not displayed in this public catalogue.</div>
+    <div class="notice">Seminarian name-and-PIN sign-in will be connected in a later development stage. Borrower names are not displayed in this public catalogue.</div>
   </section>
+
+  <section class="panel hidden" id="librarianPanel">
+    <h2>Librarian dashboard · Add a book</h2>
+    <p class="muted">Enter the number of copies in each condition. Total copies will be calculated automatically.</p>
+    <form id="bookForm">
+      <div class="form-grid">
+        <div class="field full"><label for="bookTitle">Book title</label><input id="bookTitle" required maxlength="250" placeholder="Enter book title"></div>
+        <div class="field"><label for="bookAuthor">Author</label><input id="bookAuthor" required maxlength="200" placeholder="Author's name"></div>
+        <div class="field"><label for="bookCategory">Category</label><select id="bookCategory" required><option value="">Choose category</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select></div>
+        <div class="field"><label for="goodCopies">Good copies</label><input id="goodCopies" type="number" min="0" step="1" value="1" required></div>
+        <div class="field"><label for="damagedCopies">Damaged copies</label><input id="damagedCopies" type="number" min="0" step="1" value="0" required></div>
+        <div class="field"><label for="missingCopies">Missing copies</label><input id="missingCopies" type="number" min="0" step="1" value="0" required></div>
+        <div class="field"><label>Total copies</label><input id="totalCopies" type="number" readonly value="1"></div>
+        <div class="field full"><label for="shelfLocation">Shelf / location</label><input id="shelfLocation" maxlength="150" placeholder="e.g. Shelf A-01"></div>
+        <div class="field full"><label for="bookRemarks">Remarks (optional)</label><textarea id="bookRemarks" maxlength="1000" placeholder="Optional notes"></textarea></div>
+      </div>
+      <div class="form-actions"><button id="saveBook" type="submit">Save book</button><span id="formMessage" class="muted" aria-live="polite"></span></div>
+    </form>
+  </section>
+
   <p class="muted" style="text-align:center">Silid Aklatan ni Juan · Library records are shared across devices</p>
 </main>
 <script>
@@ -69,8 +89,8 @@ const SUPABASE_URL = "https://zpldlknxbrwkilywssdg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_A9aIQsrnkJ1mquYDge2hyw_ZfwOR1i6";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let books = [];
-
 const el = id => document.getElementById(id);
+
 function escapeHTML(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadBooks(){
   el("catalogue").innerHTML='<p class="muted">Loading catalogue…</p>';
@@ -96,6 +116,21 @@ el("category").addEventListener("change",renderBooks);
 el("refresh").addEventListener("click",loadBooks);
 el("showLogin").addEventListener("click",()=>{el("loginBox").classList.toggle("hidden");});
 el("cancelLogin").addEventListener("click",()=>el("loginBox").classList.add("hidden"));
+
+async function showSession(user){
+  const {data:roleRow,error}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(error||!roleRow){
+    await db.auth.signOut();
+    alert(error ? `Could not check staff role: ${error.message}` : "This account has no assigned staff role.");
+    return;
+  }
+  el("loginBox").classList.add("hidden");
+  el("showLogin").classList.add("hidden");
+  el("staffBox").classList.remove("hidden");
+  el("staffMessage").textContent=`Signed in as ${roleRow.role}.`;
+  if(roleRow.role==="librarian") el("librarianPanel").classList.remove("hidden");
+  else el("librarianPanel").classList.add("hidden");
+}
 el("login").addEventListener("click",async()=>{
   const email=el("email").value.trim(),password=el("password").value;
   if(!email||!password){alert("Enter your staff email and password.");return;}
@@ -103,14 +138,53 @@ el("login").addEventListener("click",async()=>{
   if(error){alert(error.message);return;}
   await showSession(data.user);
 });
-async function showSession(user){
-  const {data:roleRow,error}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
-  if(error||!roleRow){await db.auth.signOut();alert("This account has no assigned staff role.");return;}
-  el("loginBox").classList.add("hidden");el("showLogin").classList.add("hidden");
-  el("staffBox").classList.remove("hidden");
-  el("staffMessage").textContent=`Signed in as ${roleRow.role}. The management dashboard will be added in the next stage.`;
+el("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  el("staffBox").classList.add("hidden");
+  el("librarianPanel").classList.add("hidden");
+  el("showLogin").classList.remove("hidden");
+});
+function updateTotal(){
+  const good=Math.max(0,Number(el("goodCopies").value)||0);
+  const damaged=Math.max(0,Number(el("damagedCopies").value)||0);
+  const missing=Math.max(0,Number(el("missingCopies").value)||0);
+  el("totalCopies").value=good+damaged+missing;
 }
-el("logout").addEventListener("click",async()=>{await db.auth.signOut();el("staffBox").classList.add("hidden");el("showLogin").classList.remove("hidden");});
+["goodCopies","damagedCopies","missingCopies"].forEach(id=>el(id).addEventListener("input",updateTotal));
+
+el("bookForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const good=Number(el("goodCopies").value),damaged=Number(el("damagedCopies").value),missing=Number(el("missingCopies").value);
+  if([good,damaged,missing].some(n=>!Number.isInteger(n)||n<0)){
+    el("formMessage").textContent="Copy counts must be whole numbers of zero or more.";
+    return;
+  }
+  const button=el("saveBook");
+  button.disabled=true;
+  el("formMessage").textContent="Saving…";
+  const payload={
+    title:el("bookTitle").value.trim(),
+    author:el("bookAuthor").value.trim(),
+    category:el("bookCategory").value,
+    total_copies:good+damaged+missing,
+    good_copies:good,
+    damaged_copies:damaged,
+    missing_copies:missing,
+    shelf_location:el("shelfLocation").value.trim()||null,
+    remarks:el("bookRemarks").value.trim()||null
+  };
+  const {error}=await db.from("books").insert(payload);
+  button.disabled=false;
+  if(error){
+    el("formMessage").textContent=`Could not save: ${error.message}`;
+    console.error(error);
+    return;
+  }
+  el("formMessage").textContent="Book saved successfully.";
+  el("bookForm").reset();
+  el("goodCopies").value=1;el("damagedCopies").value=0;el("missingCopies").value=0;updateTotal();
+  await loadBooks();
+});
 db.auth.getSession().then(({data})=>{if(data.session)showSession(data.session.user);});
 loadBooks();
 </script>
