@@ -89,6 +89,8 @@ const SUPABASE_URL = "https://zpldlknxbrwkilywssdg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_A9aIQsrnkJ1mquYDge2hyw_ZfwOR1i6";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let books = [];
+let isLibrarian = false;
+let editingBookId = null;
 const el = id => document.getElementById(id);
 
 function escapeHTML(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -108,7 +110,7 @@ function renderBooks(){
   if(!found.length){el("catalogue").innerHTML='<p class="muted">No matching books found.</p>';return;}
   el("catalogue").innerHTML=found.map(b=>{
     const n=Number(b.available_copies||0), ok=n>0;
-    return `<article class="book"><div><h3>${escapeHTML(b.title)}</h3><div class="muted">${escapeHTML(b.author)} · ${escapeHTML(b.category||"Uncategorized")}</div><div class="muted">${escapeHTML(b.shelf_location||"Shelf not specified")}</div></div><div style="text-align:right"><span class="pill ${ok?"":"out"}">${ok?"Available":"Currently borrowed / unavailable"}</span><div class="muted" style="margin-top:6px">${n} available</div></div></article>`;
+    return `<article class="book"><div><h3>${escapeHTML(b.title)}</h3><div class="muted">${escapeHTML(b.author)} · ${escapeHTML(b.category||"Uncategorized")}</div><div class="muted">${escapeHTML(b.shelf_location||"Shelf not specified")}</div>${isLibrarian?`<button class="secondary edit-book" data-id="${Number(b.book_id)}" style="margin-top:8px">Edit book</button>`:""}</div><div style="text-align:right"><span class="pill ${ok?"":"out"}">${ok?"Available":"Currently borrowed / unavailable"}</span><div class="muted" style="margin-top:6px">${n} available</div></div></article>`;
   }).join("");
 }
 el("search").addEventListener("input",renderBooks);
@@ -128,8 +130,10 @@ async function showSession(user){
   el("showLogin").classList.add("hidden");
   el("staffBox").classList.remove("hidden");
   el("staffMessage").textContent=`Signed in as ${roleRow.role}.`;
-  if(roleRow.role==="librarian") el("librarianPanel").classList.remove("hidden");
+  isLibrarian = roleRow.role==="librarian";
+  if(isLibrarian) el("librarianPanel").classList.remove("hidden");
   else el("librarianPanel").classList.add("hidden");
+  renderBooks();
 }
 el("login").addEventListener("click",async()=>{
   const email=el("email").value.trim(),password=el("password").value;
@@ -142,7 +146,10 @@ el("logout").addEventListener("click",async()=>{
   await db.auth.signOut();
   el("staffBox").classList.add("hidden");
   el("librarianPanel").classList.add("hidden");
+  isLibrarian = false;
+  editingBookId = null;
   el("showLogin").classList.remove("hidden");
+  renderBooks();
 });
 function updateTotal(){
   const good=Math.max(0,Number(el("goodCopies").value)||0);
@@ -173,18 +180,49 @@ el("bookForm").addEventListener("submit",async event=>{
     shelf_location:el("shelfLocation").value.trim()||null,
     remarks:el("bookRemarks").value.trim()||null
   };
-  const {error}=await db.from("books").insert(payload);
+  let query;
+  if(editingBookId){
+    query=db.from("books").update(payload).eq("id",editingBookId);
+  } else {
+    query=db.from("books").insert(payload);
+  }
+  const {error}=await query;
   button.disabled=false;
   if(error){
     el("formMessage").textContent=`Could not save: ${error.message}`;
     console.error(error);
     return;
   }
-  el("formMessage").textContent="Book saved successfully.";
+  el("formMessage").textContent=editingBookId?"Book updated successfully.":"Book saved successfully.";
+  editingBookId=null;
+  el("saveBook").textContent="Save book";
   el("bookForm").reset();
   el("goodCopies").value=1;el("damagedCopies").value=0;el("missingCopies").value=0;updateTotal();
   await loadBooks();
 });
+
+el("catalogue").addEventListener("click",event=>{
+  const button=event.target.closest(".edit-book");
+  if(!button || !isLibrarian) return;
+  const book=books.find(item=>Number(item.book_id)===Number(button.dataset.id));
+  if(!book) return;
+  const {data:record,error}=await db.from("books").select("id,title,author,category,good_copies,damaged_copies,missing_copies,shelf_location,remarks").eq("id",book.book_id).single();
+  if(error){alert(`Could not load book details: ${error.message}`);return;}
+  editingBookId=Number(record.id);
+  el("bookTitle").value=record.title||"";
+  el("bookAuthor").value=record.author||"";
+  el("bookCategory").value=record.category||"";
+  el("goodCopies").value=Number(record.good_copies||0);
+  el("damagedCopies").value=Number(record.damaged_copies||0);
+  el("missingCopies").value=Number(record.missing_copies||0);
+  el("shelfLocation").value=record.shelf_location||"";
+  el("bookRemarks").value=record.remarks||"";
+  updateTotal();
+  el("saveBook").textContent="Update book";
+  el("formMessage").textContent="Editing selected book.";
+  el("librarianPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
 db.auth.getSession().then(({data})=>{if(data.session)showSession(data.session.user);});
 loadBooks();
 </script>
