@@ -66,7 +66,7 @@ input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;b
  <h2>Formator dashboard · Seminarian directory and borrowing records</h2>
  <div class="panel" style="margin:10px 0">
   <h2>Librarian in Charge</h2>
-  <h3 id="librarianInCharge">Sem. Christian Martinez</h3>
+  <h3 id="librarianInCharge">Loading…</h3>
   <p class="muted">Designated librarian name. Account permissions remain controlled by Supabase.</p>
  </div>
  <h2>Approved seminarians</h2>
@@ -77,6 +77,15 @@ input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;b
 </section>
 <section class="panel hidden" id="librarianPanel">
  <h2>Librarian dashboard · Book inventory</h2>
+ <section class="panel" style="margin:12px 0">
+  <h2>Librarian in Charge</h2>
+  <p class="muted">This name is displayed on the Formator dashboard. Only a librarian can change it.</p>
+  <div class="row"><h3 id="librarianInChargeAdmin" style="margin:0;flex:1">Loading…</h3><button type="button" class="secondary" id="editLibrarianName">Edit name</button></div>
+  <div id="librarianNameEditor" class="hidden" style="margin-top:12px">
+   <div class="field"><label for="newLibrarianName">Librarian in Charge full name</label><input id="newLibrarianName" maxlength="200" placeholder="Enter the new librarian's name"></div>
+   <div class="actions"><button type="button" id="saveLibrarianName">Save name</button><button type="button" class="secondary" id="cancelLibrarianName">Cancel</button><span id="librarianNameMessage" class="muted" aria-live="polite"></span></div>
+  </div>
+ </section>
  <p class="muted">Total copies are calculated from good, damaged, and missing copies.</p>
  <section class="panel" style="margin:12px 0"><h2>Seminarian registration requests</h2><p class="muted">Approve a registration before the seminarian can sign in.</p><div id="pendingSeminarians"><p class="muted">Loading pending registrations…</p></div></section>
  <form id="bookForm"><div class="form-grid">
@@ -109,6 +118,7 @@ const SUPABASE_ANON_KEY="sb_publishable_A9aIQsrnkJ1mquYDge2hyw_ZfwOR1i6";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const el=id=>document.getElementById(id);
 let books=[],allRecords=[],allSeminarians=[],isLibrarian=false,isFormator=false,currentUser=null,seminarianId=null,seminarianName=null,seminarianPin=null,editingBookId=null;
+let librarianInChargeName="Sem. Christian Martinez";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateOnly=v=>v?new Date(v+"T00:00:00").toLocaleDateString():"—";
 const overdue=r=>!r.returned_at&&r.due_date&&new Date(r.due_date+"T23:59:59")<new Date();
@@ -121,6 +131,39 @@ function csvDownload(filename,rows){
  const csv=[keys.map(quote).join(","),...rows.map(r=>keys.map(k=>quote(r[k])).join(","))].join("\r\n");
  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
 }
+async function loadLibrarianInCharge(){
+ const {data,error}=await db.from("library_settings").select("librarian_in_charge").eq("id",true).maybeSingle();
+ if(error){console.error("Could not load Librarian in Charge:",error);el("librarianInCharge").textContent="Could not load name";if(isLibrarian)el("librarianInChargeAdmin").textContent="Could not load name";return;}
+ librarianInChargeName=data?.librarian_in_charge||"Sem. Christian Martinez";
+ el("librarianInCharge").textContent=librarianInChargeName;
+ if(isLibrarian)el("librarianInChargeAdmin").textContent=librarianInChargeName;
+}
+el("editLibrarianName").addEventListener("click",()=>{
+ if(!isLibrarian)return;
+ el("newLibrarianName").value=librarianInChargeName;
+ el("librarianNameMessage").textContent="";
+ el("librarianNameEditor").classList.remove("hidden");
+ el("newLibrarianName").focus();
+});
+el("cancelLibrarianName").addEventListener("click",()=>{
+ el("librarianNameEditor").classList.add("hidden");
+ el("librarianNameMessage").textContent="";
+});
+el("saveLibrarianName").addEventListener("click",async()=>{
+ if(!isLibrarian)return;
+ const name=el("newLibrarianName").value.trim(),btn=el("saveLibrarianName");
+ if(name.length<3||name.length>200){el("librarianNameMessage").textContent="Enter a name between 3 and 200 characters.";return;}
+ btn.disabled=true;btn.textContent="Saving…";el("librarianNameMessage").textContent="";
+ const {data,error}=await db.from("library_settings").update({librarian_in_charge:name,updated_at:new Date().toISOString()}).eq("id",true).select("librarian_in_charge").maybeSingle();
+ btn.disabled=false;btn.textContent="Save name";
+ if(error){el("librarianNameMessage").textContent="Could not save: "+error.message;return;}
+ if(!data){el("librarianNameMessage").textContent="No settings row was updated. Check the Supabase setup.";return;}
+ librarianInChargeName=data.librarian_in_charge;
+ el("librarianInCharge").textContent=librarianInChargeName;
+ el("librarianInChargeAdmin").textContent=librarianInChargeName;
+ el("librarianNameMessage").textContent="Name updated successfully.";
+ el("librarianNameEditor").classList.add("hidden");
+});
 async function loadBooks(){
  el("catalogue").innerHTML='<p class="muted">Loading catalogue…</p>';
  const {data,error}=await db.rpc("get_book_availability");
@@ -135,7 +178,7 @@ function renderBooks(){
 }
 el("search").addEventListener("input",renderBooks);el("category").addEventListener("change",renderBooks);
 el("refresh").addEventListener("click",async()=>{await loadBooks();if(currentUser)await loadRoleData();if(isLibrarian)await loadPendingSeminarians();});
-async function loadRoleData(){if(isLibrarian){await loadAllBorrowings();await loadBooks();await loadPendingSeminarians();}else if(isFormator){await loadBooks();await loadAllBorrowings();renderFormatorRecords();}else if(seminarianId!==null){await loadMyBorrowings();}}
+async function loadRoleData(){if(isLibrarian){await loadAllBorrowings();await loadBooks();await loadPendingSeminarians();await loadLibrarianInCharge();}else if(isFormator){await loadBooks();await loadAllBorrowings();await loadLibrarianInCharge();renderFormatorRecords();}else if(seminarianId!==null){await loadMyBorrowings();}}
 async function showSession(user){
  currentUser=user;const {data:roleRow,error:roleError}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
  if(roleError){alert("Could not check account role: "+roleError.message);return;}
@@ -143,8 +186,8 @@ async function showSession(user){
  ["staffLoginBox","seminarianLoginBox","registerBox","showStaffLogin","showSemLogin","showRegister"].forEach(id=>el(id).classList.add("hidden"));
  el("staffBox").classList.remove("hidden");el("staffMessage").textContent=`Signed in as ${user.email||"account"}${roleRow?.role?" · "+roleRow.role:" · seminarian"}.`;
  el("librarianPanel").classList.toggle("hidden",!isLibrarian);el("borrowingPanel").classList.toggle("hidden",!isLibrarian);el("formatorPanel").classList.toggle("hidden",!isFormator);el("seminarianPanel").classList.add("hidden");
- if(isLibrarian){await loadBooks();await loadAllBorrowings();await loadPendingSeminarians();}
- else if(isFormator){await loadBooks();await loadAllBorrowings();renderFormatorRecords();}
+ if(isLibrarian){await loadBooks();await loadAllBorrowings();await loadPendingSeminarians();await loadLibrarianInCharge();}
+ else if(isFormator){await loadBooks();await loadAllBorrowings();await loadLibrarianInCharge();renderFormatorRecords();}
  else{const {data:person,error}=await db.from("seminarians").select("id,full_name").eq("user_id",user.id).maybeSingle();if(error){alert("Could not load seminarian profile: "+error.message);return;}if(!person){alert("No seminarian profile is linked to this staff account.");return;}seminarianId=person.id;el("seminarianPanel").classList.remove("hidden");el("seminarianMessage").textContent="Signed in as "+person.full_name;await loadMyBorrowings();}
  renderBooks();
 }
