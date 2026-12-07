@@ -7,194 +7,283 @@
 <title>Silid Aklatan ni Juan</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#173d32;--green2:#245b49;--paper:#f5f4ef;--ink:#1d2924;--muted:#66736c;--line:#e1e5df;--white:#fff}
+:root{--green:#173d32;--green2:#245b49;--paper:#f5f4ef;--ink:#1d2924;--muted:#66736c;--line:#e1e5df;--white:#fff;--red:#963c35}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--green);color:white;padding:22px max(18px,calc((100% - 980px)/2)) 24px}
-.brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8}.title{font-family:Georgia,serif;font-size:30px;margin:8px 0 4px}.subtitle{opacity:.82;font-size:13px}
-main{max-width:980px;margin:22px auto;padding:0 16px 50px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-input,select,textarea,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line);width:100%}
-input,select,textarea{background:white;color:var(--ink);min-width:0}textarea{min-height:80px;resize:vertical}#search{flex:1;min-width:190px;width:auto}
-button{background:var(--green);color:white;border:0;font-weight:600;cursor:pointer;width:auto}button.secondary{background:white;color:var(--green);border:1px solid var(--line)}button.danger{background:#9b3434}
-button:disabled{opacity:.55;cursor:wait}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}
-h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f3f6f2;border-radius:12px;padding:14px}.stat strong{display:block;font-size:24px;color:var(--green)}
-.book{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.book:last-child{border:0}.book h3{font-size:16px;margin:0 0 4px}.pill{font-size:12px;padding:5px 9px;border-radius:20px;background:#e5f3e9;color:#205c37;white-space:nowrap;height:max-content}.pill.out{background:#fbe9e7;color:#8b3029}
-.row{display:flex;gap:9px;flex-wrap:wrap}.row input{flex:1}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#fff5dc;color:#70551b;font-size:13px;margin:12px 0}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}.field.full{grid-column:1/-1}.form-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.return-action{display:block;width:100%;margin-top:12px;padding:13px}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.book{align-items:flex-start}.title{font-size:26px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+header{background:var(--green);color:white;padding:22px max(18px,calc((100% - 1080px)/2)) 24px}.brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8}.title{font-family:Georgia,serif;font-size:30px;margin:8px 0 4px}.subtitle{opacity:.82;font-size:13px}
+main{max-width:1080px;margin:22px auto;padding:0 16px 50px}.toolbar,.row,.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar{margin-bottom:16px}
+input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;border:1px solid var(--line);width:100%}input,select,textarea{background:white;color:var(--ink);min-width:0}textarea{min-height:76px;resize:vertical}button{background:var(--green);color:white;border:0;font-weight:600;cursor:pointer;width:auto}button.secondary{background:white;color:var(--green);border:1px solid var(--line)}button.danger{background:var(--red)}button:disabled{opacity:.55;cursor:wait}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0 0 4px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{background:#f3f6f2;border-radius:12px;padding:13px}.stat strong{display:block;font-size:24px;color:var(--green)}
+.book{padding:14px 0;border-bottom:1px solid var(--line)}.book:last-child{border:0}.book-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pill{font-size:12px;padding:5px 9px;border-radius:20px;background:#e5f3e9;color:#205c37;white-space:nowrap;height:max-content}.pill.out{background:#fbe9e7;color:#8b3029}.pill.neutral{background:#edf0ee;color:#48564e}
+.notice{padding:12px;border-radius:10px;background:#fff5dc;color:#70551b;font-size:13px;margin:12px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}.field.full{grid-column:1/-1}.actions{margin-top:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.tabs button.active{background:var(--green2);color:white}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f6f7f4;white-space:nowrap}.wide{min-width:650px}.return-action{display:block;width:100%;margin-top:10px;padding:12px}.small-btn{font-size:12px;padding:7px 9px}.inline-input{width:auto;min-width:180px;flex:1}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.title{font-size:26px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.book-head{align-items:flex-start}}
 </style>
 </head>
 <body>
-<header><div class="brand">Seminary Library</div><div class="title">Silid Aklatan ni Juan</div><div class="subtitle">A shared library catalogue and management system</div></header>
+<header><div class="brand">Seminary Library</div><div class="title">Silid Aklatan ni Juan</div><div class="subtitle">Seminary Library Management System</div></header>
 <main>
-<section class="stats"><div class="stat"><strong id="titleCount">—</strong><span class="muted">Book titles</span></div><div class="stat"><strong id="copyCount">—</strong><span class="muted">Total copies</span></div><div class="stat"><strong id="availableCount">—</strong><span class="muted">Available copies</span></div></section>
-<section class="panel"><div class="toolbar"><input id="search" placeholder="Search title, author, or category"><select id="category"><option value="">All categories</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select><button class="secondary" id="refresh">Refresh</button></div><h2>Book catalogue</h2><div id="catalogue"><p class="muted">Loading catalogue…</p></div></section>
-<section class="panel"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 style="margin-bottom:3px">Staff sign in</h2><div class="muted">For librarians and formators</div></div><button class="secondary" id="showLogin">Sign in</button></div>
-<div id="loginBox" class="hidden" style="margin-top:14px"><div class="row"><input id="email" type="email" autocomplete="username" placeholder="Staff email"><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div><div class="row" style="margin-top:9px"><button id="login">Sign in</button><button class="secondary" id="cancelLogin">Cancel</button></div></div>
-<div id="staffBox" class="hidden"><p id="staffMessage"></p><button class="secondary" id="logout">Sign out</button></div><div class="notice">Seminarian name-and-PIN sign-in will be connected in a later development stage. Borrower names are not displayed in this public catalogue.</div></section>
-<section class="panel hidden" id="librarianPanel"><h2>Librarian dashboard · Add / edit a book</h2><p class="muted">Enter the number of copies in each condition. Total copies will be calculated automatically.</p>
-<form id="bookForm"><div class="form-grid"><div class="field full"><label for="bookTitle">Book title</label><input id="bookTitle" required maxlength="250" placeholder="Enter book title"></div><div class="field"><label for="bookAuthor">Author</label><input id="bookAuthor" required maxlength="200" placeholder="Author's name"></div><div class="field"><label for="bookCategory">Category</label><select id="bookCategory" required><option value="">Choose category</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select></div><div class="field"><label for="goodCopies">Good copies</label><input id="goodCopies" type="number" min="0" step="1" value="1" required></div><div class="field"><label for="damagedCopies">Damaged copies</label><input id="damagedCopies" type="number" min="0" step="1" value="0" required></div><div class="field"><label for="missingCopies">Missing copies</label><input id="missingCopies" type="number" min="0" step="1" value="0" required></div><div class="field"><label>Total copies</label><input id="totalCopies" type="number" readonly value="1"></div><div class="field full"><label for="shelfLocation">Shelf / location</label><input id="shelfLocation" maxlength="150" placeholder="e.g. Shelf A-01"></div><div class="field full"><label for="bookRemarks">Remarks (optional)</label><textarea id="bookRemarks" maxlength="1000" placeholder="Optional notes"></textarea></div></div><div class="form-actions"><button id="saveBook" type="submit">Save book</button><button id="cancelEdit" type="button" class="secondary hidden">Cancel edit</button><span id="formMessage" class="muted" aria-live="polite"></span></div></form></section>
-<section class="panel hidden" id="borrowingPanel">
-  <h2>Borrowing and returns</h2>
-  <form id="borrowForm">
-    <div class="form-grid">
-      <div class="field"><label for="borrowerName">Seminarian / borrower name</label><input id="borrowerName" required maxlength="200" placeholder="Full name"></div>
-      <div class="field"><label for="borrowBook">Book</label><select id="borrowBook" required><option value="">Choose a book</option></select></div>
-      <div class="field"><label for="borrowQuantity">Quantity</label><input id="borrowQuantity" type="number" min="1" step="1" value="1" required></div>
-      <div class="field"><label for="dueDate">Due date</label><input id="dueDate" type="date" required></div>
-      <div class="field full"><label for="borrowRemarks">Remarks (optional)</label><input id="borrowRemarks" maxlength="500" placeholder="Optional notes"></div>
-    </div>
-    <div class="form-actions"><button id="recordBorrow" type="submit">Record borrowing</button><span id="borrowMessage" class="muted"></span></div>
-  </form>
-  <h2 style="margin-top:20px">Current borrowings</h2>
-  <div id="borrowingList"><p class="muted">Loading borrowing records…</p></div>
+<section class="stats">
+ <div class="stat"><strong id="titleCount">—</strong><span class="muted">Book titles</span></div>
+ <div class="stat"><strong id="copyCount">—</strong><span class="muted">Total copies</span></div>
+ <div class="stat"><strong id="availableCount">—</strong><span class="muted">Available copies</span></div>
+ <div class="stat"><strong id="borrowedCount">—</strong><span class="muted">Currently borrowed</span></div>
+ <div class="stat"><strong id="damagedCount">—</strong><span class="muted">Damaged copies</span></div>
+ <div class="stat"><strong id="missingCount">—</strong><span class="muted">Missing copies</span></div>
+ <div class="stat"><strong id="overdueCount">—</strong><span class="muted">Overdue records</span></div>
+ <div class="stat"><strong id="recordCount">—</strong><span class="muted">Borrowing records</span></div>
 </section>
-<p class="muted" style="text-align:center">Silid Aklatan ni Juan · Library records are shared across devices</p>
+
+<section class="panel">
+ <div class="toolbar">
+  <input id="search" class="inline-input" placeholder="Search title, author, or category">
+  <select id="category" style="max-width:210px"><option value="">All categories</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select>
+  <button class="secondary" id="refresh">Refresh</button>
+ </div>
+ <h2>Public book catalogue</h2><div id="catalogue"><p class="muted">Loading catalogue…</p></div>
+</section>
+
+<section class="panel">
+ <div class="row" style="justify-content:space-between">
+  <div><h2 style="margin-bottom:3px">Account sign in</h2><div class="muted">Librarian, formator, or seminarian account</div></div>
+  <button class="secondary" id="showLogin">Sign in</button>
+ </div>
+ <div id="loginBox" class="hidden" style="margin-top:14px">
+  <div class="form-grid">
+   <div class="field"><label for="email">Account email</label><input id="email" type="email" autocomplete="username" placeholder="Email address"></div>
+   <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+  </div>
+  <div class="actions"><button id="login">Sign in</button><button class="secondary" id="cancelLogin">Cancel</button></div>
+  <p class="muted">Use the account credentials assigned by the library administrator.</p>
+ </div>
+ <div id="staffBox" class="hidden"><p id="staffMessage"></p><button class="secondary" id="logout">Sign out</button></div>
+ <div class="notice">The public catalogue never displays borrower names. Personal borrowing history is shown only to the signed-in seminarian. Staff access depends on the role assigned in Supabase.</div>
+</section>
+
+<section class="panel hidden" id="seminarianPanel">
+ <h2>My borrowing history</h2><div id="seminarianMessage" class="muted"></div>
+ <div id="myBorrowings"><p class="muted">Loading your records…</p></div>
+</section>
+
+<section class="panel hidden" id="formatorPanel">
+ <h2>Formator dashboard · Borrowing records</h2>
+ <div class="toolbar"><input id="formatorSearch" class="inline-input" placeholder="Search seminarian or book"><button id="formatorExport" class="secondary">Export CSV</button></div>
+ <div id="formatorRecords"><p class="muted">Loading records…</p></div>
+</section>
+
+<section class="panel hidden" id="librarianPanel">
+ <h2>Librarian dashboard · Book inventory</h2>
+ <p class="muted">Total copies are calculated from good, damaged, and missing copies.</p>
+ <form id="bookForm">
+  <div class="form-grid">
+   <div class="field full"><label for="bookTitle">Book title</label><input id="bookTitle" required maxlength="250" placeholder="Book title"></div>
+   <div class="field"><label for="bookAuthor">Author</label><input id="bookAuthor" required maxlength="200" placeholder="Author"></div>
+   <div class="field"><label for="bookCategory">Category</label><select id="bookCategory" required><option value="">Choose category</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select></div>
+   <div class="field"><label for="goodCopies">Good copies</label><input id="goodCopies" type="number" min="0" step="1" value="1" required></div>
+   <div class="field"><label for="damagedCopies">Damaged copies</label><input id="damagedCopies" type="number" min="0" step="1" value="0" required></div>
+   <div class="field"><label for="missingCopies">Missing copies</label><input id="missingCopies" type="number" min="0" step="1" value="0" required></div>
+   <div class="field"><label>Total copies</label><input id="totalCopies" readonly value="1"></div>
+   <div class="field"><label for="shelfLocation">Shelf / location</label><input id="shelfLocation" maxlength="150" placeholder="Shelf A-01"></div>
+   <div class="field full"><label for="bookRemarks">Remarks</label><textarea id="bookRemarks" maxlength="1000"></textarea></div>
+  </div>
+  <div class="actions"><button id="saveBook" type="submit">Save book</button><button id="cancelEdit" type="button" class="secondary hidden">Cancel edit</button><span id="formMessage" class="muted" aria-live="polite"></span></div>
+ </form>
+</section>
+
+<section class="panel hidden" id="borrowingPanel">
+ <h2>Record a borrowing</h2>
+ <form id="borrowForm">
+  <div class="form-grid">
+   <div class="field"><label for="borrowerName">Seminarian / borrower name</label><input id="borrowerName" required maxlength="200" placeholder="Full name"></div>
+   <div class="field"><label for="borrowBook">Book</label><select id="borrowBook" required><option value="">Choose a book</option></select></div>
+   <div class="field"><label for="borrowQuantity">Quantity</label><input id="borrowQuantity" type="number" min="1" step="1" value="1" required></div>
+   <div class="field"><label for="dueDate">Due date</label><input id="dueDate" type="date" required></div>
+   <div class="field full"><label for="borrowRemarks">Remarks</label><input id="borrowRemarks" maxlength="500" placeholder="Optional notes"></div>
+  </div>
+  <div class="actions"><button id="recordBorrow" type="submit">Record borrowing</button><span id="borrowMessage" class="muted"></span></div>
+ </form>
+ <h2 style="margin-top:22px">Current and past borrowings</h2>
+ <div class="toolbar"><input id="librarianSearch" class="inline-input" placeholder="Search borrower or book"><button id="borrowingExport" class="secondary">Export CSV</button></div>
+ <div id="borrowingList"><p class="muted">Loading records…</p></div>
+</section>
+<p class="muted" style="text-align:center">Silid Aklatan ni Juan · Shared library records</p>
 </main>
 <script>
 const SUPABASE_URL="https://zpldlknxbrwkilywssdg.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_A9aIQsrnkJ1mquYDge2hyw_ZfwOR1i6";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let books=[],isLibrarian=false,editingBookId=null;
 const el=id=>document.getElementById(id);
-function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+let books=[],allRecords=[],isLibrarian=false,isFormator=false,currentUser=null,seminarianId=null,editingBookId=null;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateOnly=v=>v?new Date(v+"T00:00:00").toLocaleDateString():"—";
+const overdue=r=>!r.returned_at&&r.due_date&&new Date(r.due_date+"T23:59:59")<new Date();
+function csvDownload(filename,rows){
+ if(!rows.length){alert("There are no records to export.");return;}
+ const keys=Object.keys(rows[0]),quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const csv=[keys.map(quote).join(","),...rows.map(r=>keys.map(k=>quote(r[k])).join(","))].join("\r\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
 async function loadBooks(){
  el("catalogue").innerHTML='<p class="muted">Loading catalogue…</p>';
  const {data,error}=await db.rpc("get_book_availability");
- if(error){el("catalogue").innerHTML='<p class="muted">Could not load catalogue. Check connection or database permissions.</p>';console.error("Catalogue error:",error);return;}
- books=data||[];el("titleCount").textContent=books.length;
+ if(error){el("catalogue").innerHTML=`<p class="muted">Could not load catalogue: ${esc(error.message)}</p>`;console.error(error);return;}
+ books=data||[];
+ el("titleCount").textContent=books.length;
  el("copyCount").textContent=books.reduce((n,b)=>n+Number(b.total_copies||0),0);
- el("availableCount").textContent=books.reduce((n,b)=>n+Number(b.available_copies||0),0);renderBooks();
+ el("availableCount").textContent=books.reduce((n,b)=>n+Number(b.available_copies||0),0);
  if(isLibrarian)fillBookChoices();
+ renderBooks();
 }
 function renderBooks(){
  const q=el("search").value.trim().toLowerCase(),cat=el("category").value;
  const found=books.filter(b=>(!cat||b.category===cat)&&[b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
  if(!found.length){el("catalogue").innerHTML='<p class="muted">No matching books found.</p>';return;}
- el("catalogue").innerHTML=found.map(b=>{const n=Number(b.available_copies||0),ok=n>0;return `<article class="book"><div><h3>${escapeHTML(b.title)}</h3><div class="muted">${escapeHTML(b.author)} · ${escapeHTML(b.category||"Uncategorized")}</div><div class="muted">${escapeHTML(b.shelf_location||"Shelf not specified")}</div>${isLibrarian?`<button type="button" class="secondary edit-book" data-id="${Number(b.book_id)}" style="margin-top:8px">Edit book</button>`:""}</div><div style="text-align:right"><span class="pill ${ok?"":"out"}">${ok?"Available":"Currently borrowed / unavailable"}</span><div class="muted" style="margin-top:6px">${n} available</div></div></article>`;}).join("");
+ el("catalogue").innerHTML=found.map(b=>{
+  const n=Number(b.available_copies||0),ok=n>0;
+  return `<article class="book"><div class="book-head"><div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author)} · ${esc(b.category||"Uncategorized")}</div><div class="muted">${esc(b.shelf_location||"Shelf not specified")}</div>${isLibrarian?`<div class="actions"><button type="button" class="secondary small-btn edit-book" data-id="${Number(b.book_id)}">Edit</button><button type="button" class="danger small-btn delete-book" data-id="${Number(b.book_id)}">Delete</button></div>`:""}</div><div style="text-align:right"><span class="pill ${ok?"":"out"}">${ok?"Available":"Unavailable"}</span><div class="muted" style="margin-top:6px">${n} available</div></div></div></article>`;
+ }).join("");
 }
-el("search").addEventListener("input",renderBooks);el("category").addEventListener("change",renderBooks);el("refresh").addEventListener("click",loadBooks);
+el("search").addEventListener("input",renderBooks);el("category").addEventListener("change",renderBooks);
+el("refresh").addEventListener("click",async()=>{await loadBooks();if(currentUser)await loadRoleData();});
 el("showLogin").addEventListener("click",()=>el("loginBox").classList.toggle("hidden"));
 el("cancelLogin").addEventListener("click",()=>el("loginBox").classList.add("hidden"));
+async function loadRoleData(){
+ if(isLibrarian){await loadAllBorrowings();await loadBooks();}
+ else if(isFormator){await loadAllBorrowings();renderFormatorRecords();}
+ else if(seminarianId!==null){await loadMyBorrowings();}
+}
 async function showSession(user){
- const {data:roleRow,error}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
- if(error||!roleRow){await db.auth.signOut();alert(error?`Could not check staff role: ${error.message}`:"This account has no assigned staff role.");return;}
+ currentUser=user;
+ const {data:roleRow,error:roleError}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
+ if(roleError){alert("Could not check account role: "+roleError.message);return;}
+ isLibrarian=roleRow?.role==="librarian";isFormator=roleRow?.role==="formator";
  el("loginBox").classList.add("hidden");el("showLogin").classList.add("hidden");el("staffBox").classList.remove("hidden");
- el("staffMessage").textContent=`Signed in as ${roleRow.role}.`;isLibrarian=roleRow.role==="librarian";
+ el("staffMessage").textContent=`Signed in as ${user.email||"account"}${roleRow?.role?" · "+roleRow.role:" · seminarian"}.`;
  el("librarianPanel").classList.toggle("hidden",!isLibrarian);
  el("borrowingPanel").classList.toggle("hidden",!isLibrarian);
- if(isLibrarian){fillBookChoices();await loadBorrowings();}
+ el("formatorPanel").classList.toggle("hidden",!isFormator);
+ el("seminarianPanel").classList.add("hidden");
+ if(isLibrarian){await loadBooks();await loadAllBorrowings();}
+ else if(isFormator){await loadAllBorrowings();renderFormatorRecords();}
+ else{
+  const {data:person,error}=await db.from("seminarians").select("id,full_name").eq("user_id",user.id).maybeSingle();
+  if(error){el("seminarianPanel").classList.remove("hidden");el("myBorrowings").innerHTML=`<p class="muted">Could not load seminarian profile: ${esc(error.message)}</p>`;return;}
+  if(!person){el("seminarianPanel").classList.remove("hidden");el("myBorrowings").innerHTML='<p class="muted">No seminarian profile is linked to this account. Ask the librarian to register and link your account.</p>';return;}
+  seminarianId=person.id;el("seminarianPanel").classList.remove("hidden");el("seminarianMessage").textContent="Signed in as "+person.full_name;await loadMyBorrowings();
+ }
  renderBooks();
 }
 el("login").addEventListener("click",async()=>{
  const email=el("email").value.trim(),password=el("password").value;
- if(!email||!password){alert("Enter your staff email and password.");return;}
- el("login").disabled=true;el("login").textContent="Signing in…";
+ if(!email||!password){alert("Enter your email and password.");return;}
+ const b=el("login");b.disabled=true;b.textContent="Signing in…";
  const {data,error}=await db.auth.signInWithPassword({email,password});
- el("login").disabled=false;el("login").textContent="Sign in";
+ b.disabled=false;b.textContent="Sign in";
  if(error){alert(error.message);return;}await showSession(data.user);
 });
-el("logout").addEventListener("click",async()=>{await db.auth.signOut();el("staffBox").classList.add("hidden");el("librarianPanel").classList.add("hidden");el("borrowingPanel").classList.add("hidden");isLibrarian=false;resetBookForm();el("showLogin").classList.remove("hidden");renderBooks();});
-function updateTotal(){const g=Math.max(0,Number(el("goodCopies").value)||0),d=Math.max(0,Number(el("damagedCopies").value)||0),m=Math.max(0,Number(el("missingCopies").value)||0);el("totalCopies").value=g+d+m;}
+el("logout").addEventListener("click",async()=>{
+ await db.auth.signOut();currentUser=null;seminarianId=null;isLibrarian=false;isFormator=false;
+ ["staffBox","librarianPanel","borrowingPanel","formatorPanel","seminarianPanel"].forEach(id=>el(id).classList.add("hidden"));
+ el("showLogin").classList.remove("hidden");resetBookForm();renderBooks();
+});
+function updateTotal(){el("totalCopies").value=["goodCopies","damagedCopies","missingCopies"].reduce((n,id)=>n+Math.max(0,Number(el(id).value)||0),0);}
 ["goodCopies","damagedCopies","missingCopies"].forEach(id=>el(id).addEventListener("input",updateTotal));
 function resetBookForm(){editingBookId=null;el("bookForm").reset();el("goodCopies").value=1;el("damagedCopies").value=0;el("missingCopies").value=0;updateTotal();el("saveBook").textContent="Save book";el("cancelEdit").classList.add("hidden");el("formMessage").textContent="";}
 el("cancelEdit").addEventListener("click",resetBookForm);
-el("bookForm").addEventListener("submit",async event=>{
- event.preventDefault();const good=Number(el("goodCopies").value),damaged=Number(el("damagedCopies").value),missing=Number(el("missingCopies").value);
- if([good,damaged,missing].some(n=>!Number.isInteger(n)||n<0)){el("formMessage").textContent="Copy counts must be whole numbers of zero or more.";return;}
- const button=el("saveBook");button.disabled=true;el("formMessage").textContent="Saving…";
+el("bookForm").addEventListener("submit",async e=>{
+ e.preventDefault();const good=Number(el("goodCopies").value),damaged=Number(el("damagedCopies").value),missing=Number(el("missingCopies").value);
+ if([good,damaged,missing].some(n=>!Number.isInteger(n)||n<0)){el("formMessage").textContent="Counts must be whole numbers of zero or more.";return;}
+ const btn=el("saveBook");btn.disabled=true;el("formMessage").textContent="Saving…";
  const payload={title:el("bookTitle").value.trim(),author:el("bookAuthor").value.trim(),category:el("bookCategory").value,total_copies:good+damaged+missing,good_copies:good,damaged_copies:damaged,missing_copies:missing,shelf_location:el("shelfLocation").value.trim()||null,remarks:el("bookRemarks").value.trim()||null};
- const wasEditing=editingBookId!==null;
- const result=wasEditing?await db.from("books").update(payload).eq("id",editingBookId):await db.from("books").insert(payload);
- button.disabled=false;
- if(result.error){el("formMessage").textContent=`Could not save: ${result.error.message}`;console.error(result.error);return;}
- el("formMessage").textContent=wasEditing?"Book updated successfully.":"Book saved successfully.";resetBookForm();await loadBooks();
+ const editing=editingBookId!==null;
+ const result=editing?await db.from("books").update(payload).eq("id",editingBookId):await db.from("books").insert(payload);
+ btn.disabled=false;
+ if(result.error){el("formMessage").textContent="Could not save: "+result.error.message;return;}
+ el("formMessage").textContent=editing?"Book updated.":"Book added.";resetBookForm();await loadBooks();
 });
-el("catalogue").addEventListener("click",async event=>{
- const button=event.target.closest(".edit-book");if(!button||!isLibrarian)return;
- const book=books.find(item=>Number(item.book_id)===Number(button.dataset.id));if(!book)return;
- button.disabled=true;
- const {data:record,error}=await db.from("books").select("id,title,author,category,good_copies,damaged_copies,missing_copies,shelf_location,remarks").eq("id",book.book_id).single();
- button.disabled=false;
- if(error){alert(`Could not load book details: ${error.message}`);return;}
- editingBookId=Number(record.id);el("bookTitle").value=record.title||"";el("bookAuthor").value=record.author||"";el("bookCategory").value=record.category||"";
- el("goodCopies").value=Number(record.good_copies||0);el("damagedCopies").value=Number(record.damaged_copies||0);el("missingCopies").value=Number(record.missing_copies||0);
- el("shelfLocation").value=record.shelf_location||"";el("bookRemarks").value=record.remarks||"";updateTotal();
- el("saveBook").textContent="Update book";el("cancelEdit").classList.remove("hidden");el("formMessage").textContent="Editing selected book.";
- el("librarianPanel").scrollIntoView({behavior:"smooth",block:"start"});
+el("catalogue").addEventListener("click",async e=>{
+ const del=e.target.closest(".delete-book"),edit=e.target.closest(".edit-book");
+ if(del&&isLibrarian){
+  if(!confirm("Delete this book from the catalogue? A book with borrowing history may be protected by the database."))return;
+  const {error}=await db.from("books").delete().eq("id",Number(del.dataset.id));
+  if(error){alert("Could not delete book: "+error.message);return;}await loadBooks();return;
+ }
+ if(edit&&isLibrarian){
+  const id=Number(edit.dataset.id),{data:r,error}=await db.from("books").select("id,title,author,category,good_copies,damaged_copies,missing_copies,shelf_location,remarks").eq("id",id).single();
+  if(error){alert(error.message);return;}editingBookId=r.id;
+  el("bookTitle").value=r.title||"";el("bookAuthor").value=r.author||"";el("bookCategory").value=r.category||"";
+  el("goodCopies").value=r.good_copies??0;el("damagedCopies").value=r.damaged_copies??0;el("missingCopies").value=r.missing_copies??0;
+  el("shelfLocation").value=r.shelf_location||"";el("bookRemarks").value=r.remarks||"";updateTotal();
+  el("saveBook").textContent="Update book";el("cancelEdit").classList.remove("hidden");el("formMessage").textContent="Editing selected book.";
+  el("librarianPanel").scrollIntoView({behavior:"smooth"});
+ }
 });
 function fillBookChoices(){
- const select=el("borrowBook");if(!select)return;
- const previous=select.value;
- select.innerHTML='<option value="">Choose a book</option>'+books.map(b=>`<option value="${Number(b.book_id)}">${escapeHTML(b.title)} — ${Number(b.available_copies||0)} available</option>`).join("");
- if(previous)select.value=previous;
+ const s=el("borrowBook"),prev=s.value;
+ s.innerHTML='<option value="">Choose a book</option>'+books.map(b=>`<option value="${Number(b.book_id)}">${esc(b.title)} — ${Number(b.available_copies||0)} available</option>`).join("");
+ if(prev)s.value=prev;
 }
-
-/* Fixed return list: every unreturned record gets a full-width button below its details. */
-async function loadBorrowings(){
- el("borrowingList").innerHTML='<p class="muted">Loading borrowing records…</p>';
- const {data,error}=await db.from("borrowings")
-  .select("id,book_id,borrower_name,quantity,borrowed_at,due_date,returned_at,remarks")
-  .order("borrowed_at",{ascending:false}).limit(50);
-
- if(error){
-  el("borrowingList").innerHTML=`<p class="muted">Could not load records: ${escapeHTML(error.message)}</p>`;
-  console.error("Borrowing load error:",error);
-  return;
+async function loadAllBorrowings(){
+ el("borrowingList").innerHTML='<p class="muted">Loading records…</p>';el("formatorRecords").innerHTML='<p class="muted">Loading records…</p>';
+ const {data,error}=await db.from("borrowings").select("id,book_id,seminarian_id,borrower_name,quantity,borrowed_at,due_date,returned_at,remarks").order("borrowed_at",{ascending:false}).limit(1000);
+ if(error){const msg=`Could not load records: ${esc(error.message)}`;el("borrowingList").innerHTML=`<p class="muted">${msg}</p>`;el("formatorRecords").innerHTML=`<p class="muted">${msg}</p>`;console.error(error);return;}
+ allRecords=data||[];
+ const ids=[...new Set(allRecords.map(r=>r.seminarian_id).filter(Boolean))],names={};
+ if(ids.length){
+  const {data:people,error:peopleError}=await db.from("seminarians").select("id,full_name").in("id",ids);
+  if(!peopleError)(people||[]).forEach(p=>names[p.id]=p.full_name);
  }
- if(!data||!data.length){
-  el("borrowingList").innerHTML='<p class="muted">No borrowing records yet.</p>';
-  return;
+ allRecords=allRecords.map(r=>({...r,display_name:names[r.seminarian_id]||r.borrower_name||"Seminarian"}));
+ const borrowed=allRecords.filter(r=>!r.returned_at).reduce((n,r)=>n+Number(r.quantity||0),0);
+ el("borrowedCount").textContent=borrowed;el("recordCount").textContent=allRecords.length;
+ el("overdueCount").textContent=allRecords.filter(overdue).length;
+ const bookMap=new Map(books.map(b=>[Number(b.book_id),b.title]));
+ const detail=r=>`<div class="muted">${esc(r.display_name)} · ${esc(bookMap.get(Number(r.book_id))||"Book")} · Qty ${Number(r.quantity)}</div><div class="muted">Borrowed: ${dateOnly(String(r.borrowed_at||"").slice(0,10))} · Due: ${dateOnly(r.due_date)}</div>`;
+ if(isLibrarian){
+  const q=el("librarianSearch").value.trim().toLowerCase();
+  const rows=allRecords.filter(r=>(r.display_name+" "+(bookMap.get(Number(r.book_id))||"")).toLowerCase().includes(q));
+  el("borrowingList").innerHTML=rows.length?rows.map(r=>`<article class="book"><div class="book-head"><div><h3>${esc(r.display_name)}</h3>${detail(r)}</div><span class="pill ${r.returned_at?"neutral":overdue(r)?"out":""}">${r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed"}</span></div>${r.returned_at?'<span class="muted">Return confirmed.</span>':`<button class="return-book return-action" data-id="${Number(r.id)}">Confirm return</button>`}</article>`).join(""):'<p class="muted">No borrowing records found.</p>';
  }
- const bookNames=new Map(books.map(b=>[Number(b.book_id),b.title]));
- el("borrowingList").innerHTML=data.map(r=>{
-  const returned=!!r.returned_at;
-  const borrowed=r.borrowed_at?new Date(r.borrowed_at).toLocaleDateString():"—";
-  const due=r.due_date?new Date(r.due_date+"T00:00:00").toLocaleDateString():"—";
-  const overdue=!returned&&r.due_date&&new Date(r.due_date+"T23:59:59")<new Date();
-  return `<article class="book" style="display:block">
-   <h3>${escapeHTML(r.borrower_name)}</h3>
-   <div class="muted">${escapeHTML(bookNames.get(Number(r.book_id))||"Book")} · Qty: ${Number(r.quantity)}</div>
-   <div class="muted">Borrowed: ${borrowed} · Due: ${due}</div>
-   <p><span class="pill ${returned?"":"out"}">${returned?"Returned":overdue?"Overdue":"Borrowed"}</span></p>
-   ${returned?'<span class="muted">Return already confirmed.</span>':`<button type="button" class="return-book return-action" data-id="${Number(r.id)}">Confirm return</button>`}
-  </article>`;
- }).join("");
+ renderFormatorRecords();
 }
-el("borrowForm").addEventListener("submit",async event=>{
- event.preventDefault();
- const qty=Number(el("borrowQuantity").value),bookId=Number(el("borrowBook").value);
+function renderFormatorRecords(){
+ if(!isFormator)return;
+ const q=el("formatorSearch").value.trim().toLowerCase(),bookMap=new Map(books.map(b=>[Number(b.book_id),b.title]));
+ const rows=allRecords.filter(r=>(r.display_name+" "+(bookMap.get(Number(r.book_id))||"")).toLowerCase().includes(q));
+ if(!rows.length){el("formatorRecords").innerHTML='<p class="muted">No borrowing records found.</p>';return;}
+ el("formatorRecords").innerHTML='<div class="table-wrap"><table class="wide"><thead><tr><th>Seminarian</th><th>Book</th><th>Qty</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.display_name)}</td><td>${esc(bookMap.get(Number(r.book_id))||"Book")}</td><td>${Number(r.quantity)}</td><td>${dateOnly(String(r.borrowed_at||"").slice(0,10))}</td><td>${dateOnly(r.due_date)}</td><td>${r.returned_at?new Date(r.returned_at).toLocaleDateString():"—"}</td><td>${r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed"}</td></tr>`).join("")+'</tbody></table></div>';
+}
+el("formatorSearch").addEventListener("input",renderFormatorRecords);el("librarianSearch").addEventListener("input",loadAllBorrowings);
+el("formatorExport").addEventListener("click",()=>csvDownload("formator-borrowing-report.csv",allRecords.map(r=>({seminarian:r.display_name,book:books.find(b=>Number(b.book_id)===Number(r.book_id))?.title||"Book",quantity:r.quantity,borrowed:r.borrowed_at,due:r.due_date,returned:r.returned_at,status:r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed",remarks:r.remarks||""}))));
+el("borrowingExport").addEventListener("click",()=>csvDownload("library-borrowing-report.csv",allRecords.map(r=>({seminarian:r.display_name,book:books.find(b=>Number(b.book_id)===Number(r.book_id))?.title||"Book",quantity:r.quantity,borrowed:r.borrowed_at,due:r.due_date,returned:r.returned_at,status:r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed",remarks:r.remarks||""}))));
+el("borrowForm").addEventListener("submit",async e=>{
+ e.preventDefault();const qty=Number(el("borrowQuantity").value),bookId=Number(el("borrowBook").value);
  if(!Number.isInteger(qty)||qty<1||!bookId){el("borrowMessage").textContent="Choose a book and valid quantity.";return;}
  const btn=el("recordBorrow");btn.disabled=true;el("borrowMessage").textContent="Recording…";
  const {data:{user}}=await db.auth.getUser();
- const {error}=await db.from("borrowings").insert({
-  book_id:bookId,borrower_name:el("borrowerName").value.trim(),quantity:qty,
-  due_date:el("dueDate").value,remarks:el("borrowRemarks").value.trim()||null,
-  created_by:user?.id||null
- });
+ const {error}=await db.from("borrowings").insert({book_id:bookId,borrower_name:el("borrowerName").value.trim(),quantity:qty,due_date:el("dueDate").value,remarks:el("borrowRemarks").value.trim()||null,created_by:user?.id||null});
  btn.disabled=false;
- if(error){el("borrowMessage").textContent=`Could not record: ${error.message}`;return;}
- el("borrowMessage").textContent="Borrowing recorded.";
- el("borrowForm").reset();el("borrowQuantity").value=1;
- await loadBooks();await loadBorrowings();
+ if(error){el("borrowMessage").textContent="Could not record: "+error.message;return;}
+ el("borrowMessage").textContent="Borrowing recorded.";el("borrowForm").reset();el("borrowQuantity").value=1;
+ await loadBooks();await loadAllBorrowings();
 });
-el("borrowingList").addEventListener("click",async event=>{
- const btn=event.target.closest(".return-book");if(!btn)return;
- if(!isLibrarian)return;
+el("borrowingList").addEventListener("click",async e=>{
+ const btn=e.target.closest(".return-book");if(!btn||!isLibrarian)return;
  if(!confirm("Confirm that this book has been returned?"))return;
  btn.disabled=true;btn.textContent="Confirming…";
- const {error}=await db.from("borrowings")
-  .update({returned_at:new Date().toISOString()})
-  .eq("id",Number(btn.dataset.id)).is("returned_at",null);
- if(error){btn.disabled=false;btn.textContent="Confirm return";alert(`Could not confirm return: ${error.message}`);return;}
- await loadBorrowings();await loadBooks();
+ const {error}=await db.from("borrowings").update({returned_at:new Date().toISOString()}).eq("id",Number(btn.dataset.id)).is("returned_at",null);
+ if(error){btn.disabled=false;btn.textContent="Confirm return";alert("Could not confirm return: "+error.message);return;}
+ await loadAllBorrowings();await loadBooks();
 });
-db.auth.getSession().then(async({data,error})=>{
- if(error)console.error(error);
- if(data?.session)await showSession(data.session.user);
-}).catch(console.error);
+async function loadMyBorrowings(){
+ el("myBorrowings").innerHTML='<p class="muted">Loading your records…</p>';
+ const {data,error}=await db.from("borrowings").select("id,book_id,borrower_name,quantity,borrowed_at,due_date,returned_at,remarks").eq("seminarian_id",seminarianId).order("borrowed_at",{ascending:false}).limit(200);
+ if(error){el("myBorrowings").innerHTML=`<p class="muted">Could not load your history: ${esc(error.message)}</p>`;return;}
+ if(!data?.length){el("myBorrowings").innerHTML='<p class="muted">You have no borrowing history yet.</p>';return;}
+ const names=new Map(books.map(b=>[Number(b.book_id),b.title]));
+ el("myBorrowings").innerHTML=data.map(r=>`<article class="book"><div class="book-head"><div><h3>${esc(names.get(Number(r.book_id))||"Book")}</h3><div class="muted">Quantity: ${Number(r.quantity)} · Borrowed: ${dateOnly(String(r.borrowed_at||"").slice(0,10))} · Due: ${dateOnly(r.due_date)}</div></div><span class="pill ${r.returned_at?"neutral":overdue(r)?"out":""}">${r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed"}</span></div></article>`).join("");
+}
+db.auth.getSession().then(async({data,error})=>{if(error)console.error(error);if(data?.session)await showSession(data.session.user);}).catch(console.error);
 loadBooks();
 </script>
 </body>
