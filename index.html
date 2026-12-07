@@ -22,6 +22,7 @@ h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
 .book{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.book:last-child{border:0}.book h3{font-size:16px;margin:0 0 4px}.pill{font-size:12px;padding:5px 9px;border-radius:20px;background:#e5f3e9;color:#205c37;white-space:nowrap;height:max-content}.pill.out{background:#fbe9e7;color:#8b3029}
 .row{display:flex;gap:9px;flex-wrap:wrap}.row input{flex:1}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#fff5dc;color:#70551b;font-size:13px;margin:12px 0}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}.field.full{grid-column:1/-1}.form-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.return-action{display:block;width:100%;margin-top:12px;padding:13px}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.book{align-items:flex-start}.title{font-size:26px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style>
 </head>
@@ -84,7 +85,7 @@ async function showSession(user){
  el("staffMessage").textContent=`Signed in as ${roleRow.role}.`;isLibrarian=roleRow.role==="librarian";
  el("librarianPanel").classList.toggle("hidden",!isLibrarian);
  el("borrowingPanel").classList.toggle("hidden",!isLibrarian);
- if(isLibrarian){fillBookChoices();loadBorrowings();}
+ if(isLibrarian){fillBookChoices();await loadBorrowings();}
  renderBooks();
 }
 el("login").addEventListener("click",async()=>{
@@ -130,18 +131,36 @@ function fillBookChoices(){
  select.innerHTML='<option value="">Choose a book</option>'+books.map(b=>`<option value="${Number(b.book_id)}">${escapeHTML(b.title)} — ${Number(b.available_copies||0)} available</option>`).join("");
  if(previous)select.value=previous;
 }
+
+/* Fixed return list: every unreturned record gets a full-width button below its details. */
 async function loadBorrowings(){
  el("borrowingList").innerHTML='<p class="muted">Loading borrowing records…</p>';
- const {data,error}=await db.from("borrowings").select("id,book_id,borrower_name,quantity,borrowed_at,due_date,returned_at,remarks").order("borrowed_at",{ascending:false}).limit(50);
- if(error){el("borrowingList").innerHTML=`<p class="muted">Could not load records: ${escapeHTML(error.message)}</p>`;console.error(error);return;}
- if(!data||!data.length){el("borrowingList").innerHTML='<p class="muted">No borrowing records yet.</p>';return;}
+ const {data,error}=await db.from("borrowings")
+  .select("id,book_id,borrower_name,quantity,borrowed_at,due_date,returned_at,remarks")
+  .order("borrowed_at",{ascending:false}).limit(50);
+
+ if(error){
+  el("borrowingList").innerHTML=`<p class="muted">Could not load records: ${escapeHTML(error.message)}</p>`;
+  console.error("Borrowing load error:",error);
+  return;
+ }
+ if(!data||!data.length){
+  el("borrowingList").innerHTML='<p class="muted">No borrowing records yet.</p>';
+  return;
+ }
  const bookNames=new Map(books.map(b=>[Number(b.book_id),b.title]));
  el("borrowingList").innerHTML=data.map(r=>{
   const returned=!!r.returned_at;
   const borrowed=r.borrowed_at?new Date(r.borrowed_at).toLocaleDateString():"—";
   const due=r.due_date?new Date(r.due_date+"T00:00:00").toLocaleDateString():"—";
   const overdue=!returned&&r.due_date&&new Date(r.due_date+"T23:59:59")<new Date();
-  return `<article class="book"><div><h3>${escapeHTML(r.borrower_name)}</h3><div class="muted">${escapeHTML(bookNames.get(Number(r.book_id))||"Book")} · Qty: ${Number(r.quantity)}</div><div class="muted">Borrowed: ${borrowed} · Due: ${due}</div><span class="pill ${returned?"":"out"}">${returned?"Returned":overdue?"Overdue":"Borrowed"}</span></div><div>${returned?"":`<button type="button" class="secondary return-book" data-id="${Number(r.id)}">Confirm return</button>`}</div></article>`;
+  return `<article class="book" style="display:block">
+   <h3>${escapeHTML(r.borrower_name)}</h3>
+   <div class="muted">${escapeHTML(bookNames.get(Number(r.book_id))||"Book")} · Qty: ${Number(r.quantity)}</div>
+   <div class="muted">Borrowed: ${borrowed} · Due: ${due}</div>
+   <p><span class="pill ${returned?"":"out"}">${returned?"Returned":overdue?"Overdue":"Borrowed"}</span></p>
+   ${returned?'<span class="muted">Return already confirmed.</span>':`<button type="button" class="return-book return-action" data-id="${Number(r.id)}">Confirm return</button>`}
+  </article>`;
  }).join("");
 }
 el("borrowForm").addEventListener("submit",async event=>{
@@ -163,13 +182,19 @@ el("borrowForm").addEventListener("submit",async event=>{
 });
 el("borrowingList").addEventListener("click",async event=>{
  const btn=event.target.closest(".return-book");if(!btn)return;
+ if(!isLibrarian)return;
  if(!confirm("Confirm that this book has been returned?"))return;
- btn.disabled=true;
- const {error}=await db.from("borrowings").update({returned_at:new Date().toISOString()}).eq("id",Number(btn.dataset.id)).is("returned_at",null);
- if(error){btn.disabled=false;alert(`Could not confirm return: ${error.message}`);return;}
+ btn.disabled=true;btn.textContent="Confirming…";
+ const {error}=await db.from("borrowings")
+  .update({returned_at:new Date().toISOString()})
+  .eq("id",Number(btn.dataset.id)).is("returned_at",null);
+ if(error){btn.disabled=false;btn.textContent="Confirm return";alert(`Could not confirm return: ${error.message}`);return;}
  await loadBorrowings();await loadBooks();
 });
-db.auth.getSession().then(({data,error})=>{if(error)console.error(error);if(data?.session)showSession(data.session.user);}).catch(console.error);
+db.auth.getSession().then(async({data,error})=>{
+ if(error)console.error(error);
+ if(data?.session)await showSession(data.session.user);
+}).catch(console.error);
 loadBooks();
 </script>
 </body>
