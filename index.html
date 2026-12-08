@@ -8,23 +8,90 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--blue:#123b70;--blue2:#1d5797;--blue3:#eaf2fb;--gold:#f2c14e;--paper:#f7f9fc;--ink:#172638;--muted:#647386;--line:#dce4ed;--white:#fff;--red:#a33c3c;--green:#286342}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;word-wrap:break-word;overflow-wrap:break-word}
 header{background:linear-gradient(120deg,#102f59,#1d5797);color:#fff;padding:24px max(18px,calc((100% - 1080px)/2)) 25px;border-bottom:5px solid var(--gold)}
-.hero{display:flex;align-items:center;gap:18px}
+.hero{display:flex;align-items:center;gap:18px;min-width:0}
+.hero>div{min-width:0;flex:1}
 .saint-portrait{width:100px;height:120px;flex:none;object-fit:cover;object-position:top center;border:3px solid var(--gold);border-radius:12px;background:#fff;box-shadow:0 3px 12px #0003}
 .brand{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#f7d879;font-weight:700;line-height:1.6}
 .title{font-family:Georgia,serif;font-size:30px;margin:7px 0}
 .subtitle{opacity:.9;font-size:13px}
 .motto{margin-top:13px;font-family:Georgia,serif;font-style:italic;font-size:15px;color:#fff4d0}
 .attribution{font:11px system-ui,sans-serif;font-style:normal;color:#dce8f7;margin-top:3px}
-main{max-width:1080px;margin:22px auto;padding:0 16px 50px}.toolbar,.row,.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar{margin-bottom:16px}
-input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;border:1px solid var(--line);width:100%}input,select,textarea{background:white;color:var(--ink);min-width:0}textarea{min-height:76px;resize:vertical}button{background:var(--blue);color:white;border:0;font-weight:600;cursor:pointer;width:auto}button.secondary{background:white;color:var(--blue);border:1px solid var(--line)}button.danger{background:var(--red)}button:disabled{opacity:.55;cursor:wait}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 3px 14px #183a5c08}h2{font-size:18px;margin:0 0 12px;color:var(--blue)}h3{font-size:16px;margin:0 0 4px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{background:var(--blue3);border:1px solid #dce8f6;border-radius:12px;padding:13px}.stat strong{display:block;font-size:24px;color:var(--blue)}
-.book{padding:14px 0;border-bottom:1px solid var(--line)}.book:last-child{border:0}.book-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pill{font-size:12px;padding:5px 9px;border-radius:20px;background:#e5f3e9;color:#205c37;white-space:nowrap;height:max-content}.pill.out{background:#fbe9e7;color:#8b3029}.pill.neutral{background:#edf0ee;color:#48564e}.pill.pending{background:#fff2ce;color:#765715}
-.notice{padding:12px;border-radius:10px;background:#fff5dc;color:#70551b;font-size:13px;margin:12px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}.field.full{grid-column:1/-1}.actions{margin-top:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.tabs button.active{background:var(--blue2);color:white}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f2f6fb;white-space:nowrap}.wide{min-width:650px}.return-action{display:block;width:100%;margin-top:10px;padding:12px}.small-btn{font-size:12px;padding:7px 9px}.inline-input{width:auto;min-width:180px;flex:1}
-.person-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.person-card summary{cursor:pointer;font-weight:650}.person-meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.metric-chip{background:var(--blue3);border-radius:9px;padding:7px 10px;font-size:12px}.metric-chip strong{color:var(--blue);font-size:16px;margin-right:4px}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.title{font-size:24px}.brand{font-size:10px;letter-spacing:1px}.saint-portrait{width:78px;height:100px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.book-head{align-items:flex-start}}
+main{max-width:1080px;margin:22px auto;padding:0 16px 50px;min-width:0}
+.toolbar,.row,.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.toolbar{margin-bottom:16px}
+input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;border:1px solid var(--line);width:100%;max-width:100%;min-height:42px}
+input,select,textarea{background:white;color:var(--ink);min-width:0}
+textarea{min-height:76px;resize:vertical}
+button{background:var(--blue);color:white;border:0;font-weight:600;cursor:pointer;width:auto;min-height:42px;transition:background .15s ease,opacity .15s ease}
+button:hover:not(:disabled){background:var(--blue2)}
+button.secondary{background:white;color:var(--blue);border:1px solid var(--line)}
+button.secondary:hover:not(:disabled){background:var(--blue3)}
+button.danger{background:var(--red)}
+button.danger:hover:not(:disabled){background:#8b3029}
+button:disabled{opacity:.55;cursor:not-allowed}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 3px 14px #183a5c08;min-width:0}
+h2{font-size:18px;margin:0 0 12px;color:var(--blue)}
+h3{font-size:16px;margin:0 0 4px}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--blue3);border:1px solid #dce8f6;border-radius:12px;padding:13px;min-width:0}
+.stat strong{display:block;font-size:24px;color:var(--blue);line-height:1.2}
+.book{padding:14px 0;border-bottom:1px solid var(--line)}
+.book:last-child{border:0}
+.book-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;min-width:0}
+.book-head>div:first-child{min-width:0;flex:1}
+.pill{font-size:12px;padding:5px 9px;border-radius:20px;background:#e5f3e9;color:#205c37;white-space:nowrap;height:max-content;font-weight:600}
+.pill.out{background:#fbe9e7;color:#8b3029}
+.pill.neutral{background:#edf0ee;color:#48564e}
+.pill.pending{background:#fff2ce;color:#765715}
+.notice{padding:12px;border-radius:10px;background:#fff5dc;color:#70551b;font-size:13px;margin:12px 0}
+.status-msg{font-size:13px;line-height:1.4}
+.status-msg.error{color:var(--red);font-weight:500}
+.status-msg.success{color:var(--green);font-weight:600}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.field{min-width:0}
+.field label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
+.field.full{grid-column:1/-1}
+.actions{margin-top:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button.active{background:var(--blue2);color:white}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f2f6fb;white-space:nowrap;color:var(--blue)}
+.wide{min-width:650px}
+.return-action{display:block;width:100%;margin-top:10px;padding:12px}
+.small-btn{font-size:12px;padding:8px 11px;min-height:36px}
+.inline-input{width:auto;min-width:180px;flex:1 1 200px}
+.category-select{max-width:210px;width:auto;flex:0 1 210px}
+.person-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:#fcfdff}
+.person-card summary{cursor:pointer;font-weight:650;list-style:revert;padding:2px 0}
+.person-meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.metric-chip{background:var(--blue3);border-radius:9px;padding:7px 10px;font-size:12px}
+.metric-chip strong{color:var(--blue);font-size:16px;margin-right:4px}
+@media(max-width:700px){
+  header{padding:18px 16px 20px}
+  main{margin:14px auto;padding:0 12px 44px}
+  .panel{padding:14px;border-radius:14px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:11px}
+  .stat strong{font-size:20px}
+  .title{font-size:23px}
+  .brand{font-size:10px;letter-spacing:1px}
+  .saint-portrait{width:76px;height:96px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .book-head{flex-direction:column;gap:8px}
+  .book-head>div[style*="text-align:right"]{text-align:left!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .book-head>div[style*="text-align:right"] .muted{margin-top:0!important}
+  .inline-input,.category-select,.toolbar button,.row>button,.actions>button:not(.return-action){width:100%;max-width:none;flex:1 1 100%}
+  .actions .small-btn{width:auto;flex:1 1 calc(50% - 6px)}
+}
 </style>
 </head>
 <body>
@@ -41,7 +108,7 @@ input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;b
  <div class="attribution">— A peasant of Ars, as recounted by St. John Mary Vianney · CCC §2715</div>
 </header>
 <main>
-<section class="stats">
+<section class="stats" aria-label="Library statistics">
  <div class="stat"><strong id="titleCount">—</strong><span class="muted">Book titles</span></div>
  <div class="stat"><strong id="copyCount">—</strong><span class="muted">Total copies</span></div>
  <div class="stat"><strong id="availableCount">—</strong><span class="muted">Available copies</span></div>
@@ -52,46 +119,172 @@ input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;b
  <div class="stat"><strong id="recordCount">—</strong><span class="muted">Borrowing records</span></div>
 </section>
 <section class="panel">
- <div class="toolbar"><input id="search" class="inline-input" placeholder="Search title, author, or category"><select id="category" style="max-width:210px"><option value="">All categories</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select><button class="secondary" id="refresh">Refresh</button></div>
- <h2>Public book catalogue</h2><div id="catalogue"><p class="muted">Loading catalogue…</p></div>
+ <div class="toolbar">
+  <input id="search" class="inline-input" placeholder="Search title, author, or category" aria-label="Search books by title, author, or category">
+  <select id="category" class="category-select" aria-label="Filter books by category">
+   <option value="">All categories</option>
+   <option>Spiritual</option>
+   <option>Academic</option>
+   <option>Human</option>
+   <option>Pastoral</option>
+   <option>Fiction / Literature</option>
+  </select>
+  <button type="button" class="secondary" id="refresh">Refresh</button>
+ </div>
+ <h2>Public book catalogue</h2>
+ <div id="catalogue"><p class="muted">Loading catalogue…</p></div>
 </section>
 <section class="panel" id="accountPanel">
  <h2>Account access</h2>
- <div class="row">
-  <button class="secondary" id="showStaffLogin">Librarian sign in</button>
-  <button class="secondary" id="showSemLogin">Seminarian sign in</button>
-  <button class="secondary" id="showRegister">Seminarian registration</button>
-  <button class="secondary" id="showFormatorLogin">Formator sign in</button>
-  <button class="secondary" id="showFormatorRegister">Formator registration</button>
+ <div class="row" id="accountActionButtons">
+  <button type="button" class="secondary" id="showStaffLogin">Librarian sign in</button>
+  <button type="button" class="secondary" id="showSemLogin">Seminarian sign in</button>
+  <button type="button" class="secondary" id="showRegister">Seminarian registration</button>
+  <button type="button" class="secondary" id="showFormatorLogin">Formator sign in</button>
+  <button type="button" class="secondary" id="showFormatorRegister">Formator registration</button>
  </div>
- <div id="staffLoginBox" class="hidden" style="margin-top:14px"><h3>Librarian sign in</h3><div class="form-grid"><div class="field"><label for="email">Account email</label><input id="email" type="email" autocomplete="username" placeholder="Email address"></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div></div><div class="actions"><button id="login">Sign in</button></div></div>
- <div id="seminarianLoginBox" class="hidden" style="margin-top:14px"><h3>Seminarian sign in</h3><div class="form-grid"><div class="field full"><label for="seminarianLoginName">Full name</label><input id="seminarianLoginName" autocomplete="name" maxlength="200" placeholder="Enter your registered full name"></div><div class="field full"><label for="seminarianLoginPin">6-digit PIN</label><input id="seminarianLoginPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit PIN"></div></div><div class="actions"><button id="seminarianLogin">Sign in</button></div><p class="muted">Only librarian-approved registrations can sign in.</p></div>
- <div id="registerBox" class="hidden" style="margin-top:14px"><h3>New seminarian registration</h3><div class="form-grid"><div class="field full"><label for="registerName">Full name</label><input id="registerName" autocomplete="name" maxlength="200" placeholder="Your complete name"></div><div class="field full"><label for="registerPin">Create a 6-digit PIN</label><input id="registerPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Choose 6 numbers"></div><div class="field full"><label for="registerPin2">Confirm PIN</label><input id="registerPin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Enter the same PIN again"></div></div><div class="actions"><button id="registerButton">Submit registration</button><span id="registerMessage" class="muted" aria-live="polite"></span></div><p class="muted">Your registration must be approved by the Librarian before you can sign in. Keep your PIN private.</p></div>
- <div id="formatorLoginBox" class="hidden" style="margin-top:14px"><h3>Formator sign in</h3><div class="form-grid"><div class="field full"><label for="formatorLoginEmail">Email address</label><input id="formatorLoginEmail" type="email" autocomplete="username" placeholder="Registered email"></div><div class="field full"><label for="formatorLoginPin">6-digit PIN</label><input id="formatorLoginPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Your 6-digit PIN"></div></div><div class="actions"><button id="formatorLogin">Sign in</button><span id="formatorLoginMessage" class="muted" aria-live="polite"></span></div><p class="muted">Only Librarian-approved Formators can sign in.</p></div>
- <div id="formatorRegisterBox" class="hidden" style="margin-top:14px"><h3>Formator registration</h3><div class="form-grid"><div class="field full"><label for="formatorRegisterName">Full name</label><input id="formatorRegisterName" maxlength="200" autocomplete="name" placeholder="Complete full name"></div><div class="field full"><label for="formatorRegisterEmail">Email address</label><input id="formatorRegisterEmail" type="email" autocomplete="email" placeholder="Your email address"></div><div class="field full"><label for="formatorRegisterPin">Create a 6-digit PIN</label><input id="formatorRegisterPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Choose 6 numbers"></div><div class="field full"><label for="formatorRegisterPin2">Confirm PIN</label><input id="formatorRegisterPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Enter the same PIN again"></div></div><div class="actions"><button id="formatorRegister">Submit registration</button><span id="formatorRegisterMessage" class="muted" aria-live="polite"></span></div><p class="muted">Your application will remain pending until the Librarian approves it. Keep your PIN private.</p></div>
- <div id="staffBox" class="hidden"><p id="staffMessage"></p><button class="secondary" id="logout">Sign out</button></div>
- <div id="seminarianSessionBox" class="hidden"><p id="seminarianSessionMessage"></p><button class="secondary" id="seminarianLogout">Sign out</button></div>
- <div id="formatorSessionBox" class="hidden"><p id="formatorSessionMessage"></p><button class="secondary" id="formatorLogout">Sign out</button></div>
+ <div id="staffLoginBox" class="hidden" style="margin-top:14px">
+  <h3>Librarian sign in</h3>
+  <div class="form-grid">
+   <div class="field"><label for="email">Account email</label><input id="email" type="email" autocomplete="username" placeholder="Email address"></div>
+   <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+  </div>
+  <div class="actions"><button type="button" id="login">Sign in</button><span id="staffLoginMessage" class="status-msg" aria-live="polite"></span></div>
+ </div>
+ <div id="seminarianLoginBox" class="hidden" style="margin-top:14px">
+  <h3>Seminarian sign in</h3>
+  <div class="form-grid">
+   <div class="field full"><label for="seminarianLoginName">Full name</label><input id="seminarianLoginName" autocomplete="name" maxlength="200" placeholder="Enter your registered full name"></div>
+   <div class="field full"><label for="seminarianLoginPin">6-digit PIN</label><input id="seminarianLoginPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit PIN"></div>
+  </div>
+  <div class="actions"><button type="button" id="seminarianLogin">Sign in</button><span id="seminarianLoginMessage" class="status-msg" aria-live="polite"></span></div>
+  <p class="muted">Only librarian-approved registrations can sign in.</p>
+ </div>
+ <div id="registerBox" class="hidden" style="margin-top:14px">
+  <h3>New seminarian registration</h3>
+  <div class="form-grid">
+   <div class="field full"><label for="registerName">Full name</label><input id="registerName" autocomplete="name" maxlength="200" placeholder="Your complete name"></div>
+   <div class="field full"><label for="registerPin">Create a 6-digit PIN</label><input id="registerPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Choose 6 numbers"></div>
+   <div class="field full"><label for="registerPin2">Confirm PIN</label><input id="registerPin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Enter the same PIN again"></div>
+  </div>
+  <div class="actions"><button type="button" id="registerButton">Submit registration</button><span id="registerMessage" class="status-msg" aria-live="polite"></span></div>
+  <p class="muted">Your registration must be approved by the Librarian before you can sign in. Keep your PIN private.</p>
+ </div>
+ <div id="formatorLoginBox" class="hidden" style="margin-top:14px">
+  <h3>Formator sign in</h3>
+  <div class="form-grid">
+   <div class="field full"><label for="formatorLoginEmail">Email address</label><input id="formatorLoginEmail" type="email" autocomplete="username" placeholder="Registered email"></div>
+   <div class="field full"><label for="formatorLoginPin">6-digit PIN</label><input id="formatorLoginPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Your 6-digit PIN"></div>
+  </div>
+  <div class="actions"><button type="button" id="formatorLogin">Sign in</button><span id="formatorLoginMessage" class="status-msg" aria-live="polite"></span></div>
+  <p class="muted">Only Librarian-approved Formators can sign in.</p>
+ </div>
+ <div id="formatorRegisterBox" class="hidden" style="margin-top:14px">
+  <h3>Formator registration</h3>
+  <div class="form-grid">
+   <div class="field full"><label for="formatorRegisterName">Full name</label><input id="formatorRegisterName" maxlength="200" autocomplete="name" placeholder="Complete full name"></div>
+   <div class="field full"><label for="formatorRegisterEmail">Email address</label><input id="formatorRegisterEmail" type="email" autocomplete="email" placeholder="Your email address"></div>
+   <div class="field full"><label for="formatorRegisterPin">Create a 6-digit PIN</label><input id="formatorRegisterPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Choose 6 numbers"></div>
+   <div class="field full"><label for="formatorRegisterPin2">Confirm PIN</label><input id="formatorRegisterPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Enter the same PIN again"></div>
+  </div>
+  <div class="actions"><button type="button" id="formatorRegister">Submit registration</button><span id="formatorRegisterMessage" class="status-msg" aria-live="polite"></span></div>
+  <p class="muted">Your application will remain pending until the Librarian approves it. Keep your PIN private.</p>
+ </div>
+ <div id="staffBox" class="hidden"><p id="staffMessage" class="status-msg"></p><button type="button" class="secondary" id="logout">Sign out</button></div>
+ <div id="seminarianSessionBox" class="hidden"><p id="seminarianSessionMessage" class="status-msg"></p><button type="button" class="secondary" id="seminarianLogout">Sign out</button></div>
+ <div id="formatorSessionBox" class="hidden"><p id="formatorSessionMessage" class="status-msg"></p><button type="button" class="secondary" id="formatorLogout">Sign out</button></div>
  <div class="notice">The public catalogue never displays borrower names. Formator access requires Librarian approval. PINs should never be shared.</div>
 </section>
-<section class="panel hidden" id="seminarianPanel"><h2>My borrowing history</h2><div id="seminarianMessage" class="muted"></div><div id="myBorrowings"><p class="muted">Loading your records…</p></div></section>
+<section class="panel hidden" id="seminarianPanel">
+ <h2>My borrowing history</h2>
+ <div id="seminarianMessage" class="muted"></div>
+ <div id="myBorrowings"><p class="muted">Loading your records…</p></div>
+</section>
 <section class="panel hidden" id="formatorPanel">
  <h2>Formator dashboard · Seminarian directory and borrowing records</h2>
- <div class="panel" style="margin:10px 0"><h2>Librarian in Charge</h2><h3 id="librarianInCharge">Loading…</h3><p class="muted">Designated librarian name. Account permissions remain controlled by Supabase.</p></div>
- <h2>Approved seminarians</h2><div class="toolbar"><input id="formatorSearch" class="inline-input" placeholder="Search seminarian or book"><button id="formatorExport" class="secondary">Export CSV</button></div><div id="formatorDirectory"><p class="muted">Loading seminarian directory…</p></div>
- <h2 style="margin-top:22px">All borrowing records</h2><div id="formatorRecords"><p class="muted">Loading records…</p></div>
+ <div class="panel" style="margin:10px 0">
+  <h2>Librarian in Charge</h2>
+  <h3 id="librarianInCharge">Loading…</h3>
+  <p class="muted">Designated librarian name. Account permissions remain controlled by Supabase.</p>
+ </div>
+ <h2>Approved seminarians</h2>
+ <div class="toolbar">
+  <input id="formatorSearch" class="inline-input" placeholder="Search seminarian or book" aria-label="Search seminarian or book">
+  <button type="button" id="formatorExport" class="secondary">Export CSV</button>
+ </div>
+ <div id="formatorDirectory"><p class="muted">Loading seminarian directory…</p></div>
+ <h2 style="margin-top:22px">All borrowing records</h2>
+ <div id="formatorRecords"><p class="muted">Loading records…</p></div>
 </section>
 <section class="panel hidden" id="librarianPanel">
  <h2>Librarian dashboard · Book inventory</h2>
- <section class="panel" style="margin:12px 0"><h2>Librarian in Charge</h2><p class="muted">This name is displayed on the Formator dashboard. Only a librarian can change it.</p><div class="row"><h3 id="librarianInChargeAdmin" style="margin:0;flex:1">Loading…</h3><button type="button" class="secondary" id="editLibrarianName">Edit name</button></div><div id="librarianNameEditor" class="hidden" style="margin-top:12px"><div class="field"><label for="newLibrarianName">Librarian in Charge full name</label><input id="newLibrarianName" maxlength="200" placeholder="Enter the new librarian's name"></div><div class="actions"><button type="button" id="saveLibrarianName">Save name</button><button type="button" class="secondary" id="cancelLibrarianName">Cancel</button><span id="librarianNameMessage" class="muted" aria-live="polite"></span></div></div></section>
+ <section class="panel" style="margin:12px 0">
+  <h2>Librarian in Charge</h2>
+  <p class="muted">This name is displayed on the Formator dashboard. Only a librarian can change it.</p>
+  <div class="row">
+   <h3 id="librarianInChargeAdmin" style="margin:0;flex:1">Loading…</h3>
+   <button type="button" class="secondary" id="editLibrarianName">Edit name</button>
+  </div>
+  <div id="librarianNameEditor" class="hidden" style="margin-top:12px">
+   <div class="field"><label for="newLibrarianName">Librarian in Charge full name</label><input id="newLibrarianName" maxlength="200" placeholder="Enter the new librarian's name"></div>
+   <div class="actions">
+    <button type="button" id="saveLibrarianName">Save name</button>
+    <button type="button" class="secondary" id="cancelLibrarianName">Cancel</button>
+    <span id="librarianNameMessage" class="status-msg" aria-live="polite"></span>
+   </div>
+  </div>
+ </section>
  <p class="muted">Total copies are calculated from good, damaged, and missing copies.</p>
- <section class="panel" style="margin:12px 0"><h2>Seminarian registration requests</h2><p class="muted">Approve a registration before the seminarian can sign in.</p><div id="pendingSeminarians"><p class="muted">Loading pending registrations…</p></div></section>
- <section class="panel" style="margin:12px 0"><h2>Formator registration requests</h2><p class="muted">Approve or reject Formator applications.</p><div id="pendingFormators"><p class="muted">Loading pending Formators…</p></div></section>
- <form id="bookForm"><div class="form-grid"><div class="field full"><label for="bookTitle">Book title</label><input id="bookTitle" required maxlength="250" placeholder="Book title"></div><div class="field"><label for="bookAuthor">Author</label><input id="bookAuthor" required maxlength="200" placeholder="Author"></div><div class="field"><label for="bookCategory">Category</label><select id="bookCategory" required><option value="">Choose category</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select></div><div class="field"><label for="goodCopies">Good copies</label><input id="goodCopies" type="number" min="0" step="1" value="1" required></div><div class="field"><label for="damagedCopies">Damaged copies</label><input id="damagedCopies" type="number" min="0" step="1" value="0" required></div><div class="field"><label for="missingCopies">Missing copies</label><input id="missingCopies" type="number" min="0" step="1" value="0" required></div><div class="field"><label>Total copies</label><input id="totalCopies" readonly value="1"></div><div class="field"><label for="shelfLocation">Shelf / location</label><input id="shelfLocation" maxlength="150" placeholder="Shelf A-01"></div><div class="field full"><label for="bookRemarks">Remarks</label><textarea id="bookRemarks" maxlength="1000"></textarea></div></div><div class="actions"><button id="saveBook" type="submit">Save book</button><button id="cancelEdit" type="button" class="secondary hidden">Cancel edit</button><span id="formMessage" class="muted" aria-live="polite"></span></div></form>
+ <section class="panel" style="margin:12px 0">
+  <h2>Seminarian registration requests</h2>
+  <p class="muted">Approve a registration before the seminarian can sign in.</p>
+  <div id="pendingSeminarians"><p class="muted">Loading pending registrations…</p></div>
+ </section>
+ <section class="panel" style="margin:12px 0">
+  <h2>Formator registration requests</h2>
+  <p class="muted">Approve or reject Formator applications.</p>
+  <div id="pendingFormators"><p class="muted">Loading pending Formators…</p></div>
+ </section>
+ <form id="bookForm" novalidate>
+  <div class="form-grid">
+   <div class="field full"><label for="bookTitle">Book title</label><input id="bookTitle" required maxlength="250" placeholder="Book title"></div>
+   <div class="field"><label for="bookAuthor">Author</label><input id="bookAuthor" required maxlength="200" placeholder="Author"></div>
+   <div class="field"><label for="bookCategory">Category</label><select id="bookCategory" required><option value="">Choose category</option><option>Spiritual</option><option>Academic</option><option>Human</option><option>Pastoral</option><option>Fiction / Literature</option></select></div>
+   <div class="field"><label for="goodCopies">Good copies</label><input id="goodCopies" type="number" min="0" step="1" value="1" required></div>
+   <div class="field"><label for="damagedCopies">Damaged copies</label><input id="damagedCopies" type="number" min="0" step="1" value="0" required></div>
+   <div class="field"><label for="missingCopies">Missing copies</label><input id="missingCopies" type="number" min="0" step="1" value="0" required></div>
+   <div class="field"><label for="totalCopies">Total copies</label><input id="totalCopies" readonly value="1"></div>
+   <div class="field"><label for="shelfLocation">Shelf / location</label><input id="shelfLocation" maxlength="150" placeholder="Shelf A-01"></div>
+   <div class="field full"><label for="bookRemarks">Remarks</label><textarea id="bookRemarks" maxlength="1000"></textarea></div>
+  </div>
+  <div class="actions">
+   <button id="saveBook" type="submit">Save book</button>
+   <button id="cancelEdit" type="button" class="secondary hidden">Cancel edit</button>
+   <span id="formMessage" class="status-msg" aria-live="polite"></span>
+  </div>
+ </form>
 </section>
 <section class="panel hidden" id="borrowingPanel">
- <h2>Record a borrowing</h2><form id="borrowForm"><div class="form-grid"><div class="field"><label for="borrowerName">Seminarian / borrower name</label><input id="borrowerName" required maxlength="200" placeholder="Full name of registered seminarian"></div><div class="field"><label for="borrowBook">Book</label><select id="borrowBook" required><option value="">Choose a book</option></select></div><div class="field"><label for="borrowQuantity">Quantity</label><input id="borrowQuantity" type="number" min="1" step="1" value="1" required></div><div class="field"><label for="dueDate">Due date</label><input id="dueDate" type="date" required></div><div class="field full"><label for="borrowRemarks">Remarks</label><input id="borrowRemarks" maxlength="500" placeholder="Optional notes"></div></div><div class="actions"><button id="recordBorrow" type="submit">Record borrowing</button><span id="borrowMessage" class="muted"></span></div></form>
- <h2 style="margin-top:22px">Current and past borrowings</h2><div class="toolbar"><input id="librarianSearch" class="inline-input" placeholder="Search borrower or book"><button id="borrowingExport" class="secondary">Export CSV</button></div><div id="borrowingList"><p class="muted">Loading records…</p></div>
+ <h2>Record a borrowing</h2>
+ <form id="borrowForm" novalidate>
+  <div class="form-grid">
+   <div class="field"><label for="borrowerName">Seminarian / borrower name</label><input id="borrowerName" required maxlength="200" placeholder="Full name of registered seminarian"></div>
+   <div class="field"><label for="borrowBook">Book</label><select id="borrowBook" required><option value="">Choose a book</option></select></div>
+   <div class="field"><label for="borrowQuantity">Quantity</label><input id="borrowQuantity" type="number" min="1" step="1" value="1" required></div>
+   <div class="field"><label for="dueDate">Due date</label><input id="dueDate" type="date" required></div>
+   <div class="field full"><label for="borrowRemarks">Remarks</label><input id="borrowRemarks" maxlength="500" placeholder="Optional notes"></div>
+  </div>
+  <div class="actions">
+   <button id="recordBorrow" type="submit">Record borrowing</button>
+   <span id="borrowMessage" class="status-msg" aria-live="polite"></span>
+  </div>
+ </form>
+ <h2 style="margin-top:22px">Current and past borrowings</h2>
+ <div class="toolbar">
+  <input id="librarianSearch" class="inline-input" placeholder="Search borrower or book" aria-label="Search borrower or book">
+  <button type="button" id="borrowingExport" class="secondary">Export CSV</button>
+ </div>
+ <div id="borrowingList"><p class="muted">Loading records…</p></div>
 </section>
 <p class="muted" style="text-align:center">Silid Aklatan ni Juan · Shared library records</p>
 </main>
@@ -100,56 +293,600 @@ const SUPABASE_URL="https://zpldlknxbrwkilywssdg.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_A9aIQsrnkJ1mquYDge2hyw_ZfwOR1i6";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const el=id=>document.getElementById(id);
-let books=[],allRecords=[],allSeminarians=[],isLibrarian=false,isFormator=false,currentUser=null,seminarianId=null,seminarianName=null,seminarianPin=null,formatorId=null,formatorName=null,formatorPin=null,editingBookId=null;
+
+let books=[],allRecords=[],allSeminarians=[];
+let isLibrarian=false,isFormator=false,currentUser=null;
+let seminarianId=null,seminarianName=null,seminarianPin=null;
+let formatorId=null,formatorName=null,formatorPin=null;
+let editingBookId=null;
 let librarianInChargeName="Sem. Christian Martinez";
+let refreshInFlight=false,authSyncInFlight=false;
+
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateOnly=v=>v?new Date(v+"T00:00:00").toLocaleDateString():"—";
-const overdue=r=>!r.returned_at&&r.due_date&&new Date(r.due_date+"T23:59:59")<new Date();
-function setAccountView(which){["staffLoginBox","seminarianLoginBox","registerBox","formatorLoginBox","formatorRegisterBox"].forEach(id=>el(id).classList.add("hidden"));if(which)el(which).classList.remove("hidden");}
-function showAccountButtons(){["showStaffLogin","showSemLogin","showRegister","showFormatorLogin","showFormatorRegister"].forEach(id=>el(id).classList.remove("hidden"))}
-["showStaffLogin","showSemLogin","showRegister","showFormatorLogin","showFormatorRegister"].forEach((id)=>el(id).addEventListener("click",()=>setAccountView(({showStaffLogin:"staffLoginBox",showSemLogin:"seminarianLoginBox",showRegister:"registerBox",showFormatorLogin:"formatorLoginBox",showFormatorRegister:"formatorRegisterBox"})[id])));
-function csvDownload(filename,rows){if(!rows.length){alert("There are no records to export.");return;}const keys=Object.keys(rows[0]),quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const csv=[keys.map(quote).join(","),...rows.map(r=>keys.map(k=>quote(r[k])).join(","))].join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function loadLibrarianInCharge(){const {data,error}=await db.from("library_settings").select("librarian_in_charge").eq("id",true).maybeSingle();if(error){console.error(error);el("librarianInCharge").textContent="Could not load name";if(isLibrarian)el("librarianInChargeAdmin").textContent="Could not load name";return;}librarianInChargeName=data?.librarian_in_charge||"Sem. Christian Martinez";el("librarianInCharge").textContent=librarianInChargeName;if(isLibrarian)el("librarianInChargeAdmin").textContent=librarianInChargeName;}
-el("editLibrarianName").addEventListener("click",()=>{if(!isLibrarian)return;el("newLibrarianName").value=librarianInChargeName;el("librarianNameMessage").textContent="";el("librarianNameEditor").classList.remove("hidden");});
-el("cancelLibrarianName").addEventListener("click",()=>el("librarianNameEditor").classList.add("hidden"));
-el("saveLibrarianName").addEventListener("click",async()=>{if(!isLibrarian)return;const name=el("newLibrarianName").value.trim(),btn=el("saveLibrarianName");if(name.length<3||name.length>200){el("librarianNameMessage").textContent="Enter a name between 3 and 200 characters.";return;}btn.disabled=true;try{const {data,error}=await db.from("library_settings").update({librarian_in_charge:name,updated_at:new Date().toISOString()}).eq("id",true).select("librarian_in_charge").maybeSingle();if(error||!data)throw error||new Error("No settings row updated.");librarianInChargeName=data.librarian_in_charge;el("librarianInCharge").textContent=librarianInChargeName;el("librarianInChargeAdmin").textContent=librarianInChargeName;el("librarianNameEditor").classList.add("hidden");el("librarianNameMessage").textContent="Name updated.";}catch(error){el("librarianNameMessage").textContent="Could not save: "+error.message;}finally{btn.disabled=false;}});
-async function loadBooks(){el("catalogue").innerHTML='<p class="muted">Loading catalogue…</p>';const {data,error}=await db.rpc("get_book_availability");if(error){el("catalogue").innerHTML=`<p class="muted">Could not load catalogue: ${esc(error.message)}</p>`;return;}books=data||[];el("titleCount").textContent=books.length;el("copyCount").textContent=books.reduce((n,b)=>n+Number(b.total_copies||0),0);el("availableCount").textContent=books.reduce((n,b)=>n+Number(b.available_copies||0),0);el("damagedCount").textContent=books.reduce((n,b)=>n+Number(b.damaged_copies||0),0);el("missingCount").textContent=books.reduce((n,b)=>n+Number(b.missing_copies||0),0);if(isLibrarian)fillBookChoices();renderBooks();}
-function renderBooks(){const q=el("search").value.trim().toLowerCase(),cat=el("category").value,found=books.filter(b=>(!cat||b.category===cat)&&[b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));if(!found.length){el("catalogue").innerHTML='<p class="muted">No matching books found.</p>';return;}el("catalogue").innerHTML=found.map(b=>{const n=Number(b.available_copies||0),ok=n>0;return `<article class="book"><div class="book-head"><div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author)} · ${esc(b.category||"Uncategorized")}</div><div class="muted">${esc(b.shelf_location||"Shelf not specified")}</div>${isLibrarian?`<div class="actions"><button type="button" class="secondary small-btn edit-book" data-id="${Number(b.book_id)}">Edit</button><button type="button" class="danger small-btn delete-book" data-id="${Number(b.book_id)}">Delete</button></div>`:""}</div><div style="text-align:right"><span class="pill ${ok?"":"out"}">${ok?"Available":"Unavailable"}</span><div class="muted" style="margin-top:6px">${n} available</div></div></div></article>`;}).join("");}
-el("search").addEventListener("input",renderBooks);el("category").addEventListener("change",renderBooks);
-el("refresh").addEventListener("click",async()=>{const btn=el("refresh");btn.disabled=true;try{await loadBooks();if(isLibrarian){await loadAllBorrowings();await loadPendingSeminarians();await loadPendingFormators();await loadLibrarianInCharge();}if(isFormator)await loadFormatorData();if(seminarianId!==null)await loadMyBorrowings();}catch(error){alert("Refresh failed: "+error.message);}finally{btn.disabled=false;}});
-async function showSession(user){currentUser=user;const {data:roleRow,error}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();if(error){alert("Could not check account role: "+error.message);return;}isLibrarian=roleRow?.role==="librarian";isFormator=roleRow?.role==="formator";["staffLoginBox","seminarianLoginBox","registerBox","formatorLoginBox","formatorRegisterBox","showStaffLogin","showSemLogin","showRegister","showFormatorLogin","showFormatorRegister"].forEach(id=>el(id).classList.add("hidden"));el("staffBox").classList.remove("hidden");el("staffMessage").textContent=`Signed in as ${user.email||"account"}${roleRow?.role?" · "+roleRow.role:""}.`;el("librarianPanel").classList.toggle("hidden",!isLibrarian);el("borrowingPanel").classList.toggle("hidden",!isLibrarian);el("formatorPanel").classList.toggle("hidden",true);el("seminarianPanel").classList.add("hidden");if(isLibrarian){await loadBooks();await loadAllBorrowings();await loadPendingSeminarians();await loadPendingFormators();await loadLibrarianInCharge();}else{alert("This staff login is reserved for Librarian accounts. Formators should use Formator sign in with email and PIN.");await db.auth.signOut();currentUser=null;isLibrarian=false;el("staffBox").classList.add("hidden");showAccountButtons();}}
-el("login").addEventListener("click",async()=>{const email=el("email").value.trim(),password=el("password").value,b=el("login");if(!email||!password){alert("Enter your email and password.");return;}b.disabled=true;b.textContent="Signing in…";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showSession(data.user);}catch(error){alert(error.message);}finally{b.disabled=false;b.textContent="Sign in";}});
-function clearStaffSession(){currentUser=null;isLibrarian=false;isFormator=false;["staffBox","librarianPanel","borrowingPanel","formatorPanel","seminarianPanel"].forEach(id=>el(id).classList.add("hidden"));showAccountButtons();setAccountView(null);resetBookForm();renderBooks();}
-el("logout").addEventListener("click",async()=>{try{const {error}=await db.auth.signOut();if(error)throw error;clearStaffSession();}catch(error){alert("Sign out failed: "+error.message);}});
-el("registerButton").addEventListener("click",async()=>{const name=el("registerName").value.trim(),pin=el("registerPin").value,pin2=el("registerPin2").value,btn=el("registerButton");if(!name||!/^\d{6}$/.test(pin)){el("registerMessage").textContent="Enter your full name and a 6-digit PIN.";return;}if(pin!==pin2){el("registerMessage").textContent="The PIN entries do not match.";return;}btn.disabled=true;btn.textContent="Submitting…";try{const {data,error}=await db.rpc("seminarian_register",{p_full_name:name,p_pin:pin});if(error)throw error;el("registerMessage").textContent=data||"Registration submitted. Wait for librarian approval.";el("registerName").value="";el("registerPin").value="";el("registerPin2").value="";}catch(error){el("registerMessage").textContent=error.message;}finally{btn.disabled=false;btn.textContent="Submit registration";}});
-el("seminarianLogin").addEventListener("click",async()=>{const name=el("seminarianLoginName").value.trim(),pin=el("seminarianLoginPin").value,btn=el("seminarianLogin");if(!name||!/^\d{6}$/.test(pin)){alert("Enter your registered full name and a 6-digit PIN.");return;}btn.disabled=true;btn.textContent="Signing in…";try{const {data,error}=await db.rpc("seminarian_pin_login",{p_full_name:name,p_pin:pin});if(error||!data?.length)throw error||new Error("Sign-in failed. Check your name and PIN, or wait for approval.");seminarianId=data[0].seminarian_id;seminarianName=data[0].full_name;seminarianPin=pin;currentUser=null;isLibrarian=false;isFormator=false;["librarianPanel","borrowingPanel","formatorPanel","staffBox"].forEach(id=>el(id).classList.add("hidden"));["showStaffLogin","showSemLogin","showRegister","showFormatorLogin","showFormatorRegister"].forEach(id=>el(id).classList.add("hidden"));el("seminarianSessionBox").classList.remove("hidden");el("seminarianSessionMessage").textContent="Signed in as "+seminarianName;el("seminarianPanel").classList.remove("hidden");el("seminarianMessage").textContent="Signed in as "+seminarianName;await loadMyBorrowings();}catch(error){alert(error.message);}finally{btn.disabled=false;btn.textContent="Sign in";}});
-el("seminarianLogout").addEventListener("click",()=>{seminarianId=null;seminarianName=null;seminarianPin=null;el("seminarianPanel").classList.add("hidden");el("seminarianSessionBox").classList.add("hidden");showAccountButtons();setAccountView(null);});
-el("formatorRegister").addEventListener("click",async()=>{const name=el("formatorRegisterName").value.trim(),email=el("formatorRegisterEmail").value.trim().toLowerCase(),pin=el("formatorRegisterPin").value,pin2=el("formatorRegisterPin2").value,btn=el("formatorRegister");if(name.length<3||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{6}$/.test(pin)){el("formatorRegisterMessage").textContent="Enter your full name, valid email, and 6-digit PIN.";return;}if(pin!==pin2){el("formatorRegisterMessage").textContent="The PIN entries do not match.";return;}btn.disabled=true;btn.textContent="Submitting…";try{const {data,error}=await db.rpc("formator_register",{p_full_name:name,p_email:email,p_pin:pin});if(error)throw error;el("formatorRegisterMessage").textContent=data||"Application submitted. Wait for Librarian approval.";["formatorRegisterName","formatorRegisterEmail","formatorRegisterPin","formatorRegisterPin2"].forEach(id=>el(id).value="");}catch(error){el("formatorRegisterMessage").textContent=error.message;}finally{btn.disabled=false;btn.textContent="Submit registration";}});
-el("formatorLogin").addEventListener("click",async()=>{const email=el("formatorLoginEmail").value.trim().toLowerCase(),pin=el("formatorLoginPin").value,btn=el("formatorLogin");if(!email||!/^\d{6}$/.test(pin)){el("formatorLoginMessage").textContent="Enter your email and 6-digit PIN.";return;}btn.disabled=true;btn.textContent="Signing in…";try{const {data,error}=await db.rpc("formator_pin_login",{p_email:email,p_pin:pin});if(error||!data?.length)throw error||new Error("Sign-in failed. Check your details or wait for approval.");formatorId=data[0].formator_id;formatorName=data[0].full_name;formatorPin=pin;isFormator=true;isLibrarian=false;currentUser=null;["staffBox","seminarianSessionBox","seminarianPanel","librarianPanel","borrowingPanel"].forEach(id=>el(id).classList.add("hidden"));["showStaffLogin","showSemLogin","showRegister","showFormatorLogin","showFormatorRegister","staffLoginBox","seminarianLoginBox","registerBox","formatorLoginBox","formatorRegisterBox"].forEach(id=>el(id).classList.add("hidden"));el("formatorSessionBox").classList.remove("hidden");el("formatorSessionMessage").textContent="Signed in as "+formatorName+" ("+email+")";el("formatorPanel").classList.remove("hidden");el("formatorLoginMessage").textContent="";await loadBooks();await loadLibrarianInCharge();await loadFormatorData();}catch(error){el("formatorLoginMessage").textContent=error.message;}finally{btn.disabled=false;btn.textContent="Sign in";}});
-el("formatorLogout").addEventListener("click",()=>{formatorId=null;formatorName=null;formatorPin=null;isFormator=false;allRecords=[];allSeminarians=[];el("formatorPanel").classList.add("hidden");el("formatorSessionBox").classList.add("hidden");showAccountButtons();setAccountView(null);});
-async function loadPendingSeminarians(){if(!isLibrarian)return;el("pendingSeminarians").innerHTML='<p class="muted">Loading pending registrations…</p>';const {data,error}=await db.rpc("librarian_pending_seminarians");if(error){el("pendingSeminarians").innerHTML=`<p class="muted">Could not load requests: ${esc(error.message)}</p>`;return;}if(!data?.length){el("pendingSeminarians").innerHTML='<p class="muted">No pending registrations.</p>';return;}el("pendingSeminarians").innerHTML=data.map(p=>`<article class="book"><div class="book-head"><div><h3>${esc(p.full_name)}</h3><div class="muted">Submitted: ${p.registered_at?new Date(p.registered_at).toLocaleString():"—"}</div></div><span class="pill pending">Pending</span></div><div class="actions"><button class="small-btn approve-seminarian" data-id="${Number(p.seminarian_id)}">Approve</button><button class="danger small-btn reject-seminarian" data-id="${Number(p.seminarian_id)}">Reject</button></div></article>`).join("");}
-el("pendingSeminarians").addEventListener("click",async e=>{const a=e.target.closest(".approve-seminarian"),r=e.target.closest(".reject-seminarian"),btn=a||r;if(!btn||!isLibrarian)return;const decision=a?"approved":"rejected";if(!confirm(decision==="approved"?"Approve this seminarian?":"Reject this registration?"))return;btn.disabled=true;try{const {data,error}=await db.rpc("librarian_review_seminarian",{p_seminarian_id:Number(btn.dataset.id),p_decision:decision});if(error)throw error;alert(data||"Registration updated.");await loadPendingSeminarians();}catch(error){btn.disabled=false;alert(error.message);}});
-async function loadPendingFormators(){if(!isLibrarian)return;el("pendingFormators").innerHTML='<p class="muted">Loading pending Formators…</p>';const {data,error}=await db.rpc("librarian_pending_formators");if(error){el("pendingFormators").innerHTML=`<p class="muted">Could not load Formator requests: ${esc(error.message)}</p>`;return;}if(!data?.length){el("pendingFormators").innerHTML='<p class="muted">No pending Formator applications.</p>';return;}el("pendingFormators").innerHTML=data.map(p=>{const id=Number(p.formator_id??p.id);if(!Number.isSafeInteger(id)||id<=0)return "";return `<article class="book"><div class="book-head"><div><h3>${esc(p.full_name)}</h3><div class="muted">${esc(p.email)} · Submitted: ${p.created_at?new Date(p.created_at).toLocaleString():"—"}</div></div><span class="pill pending">Pending</span></div><div class="actions"><button class="small-btn approve-formator" data-id="${id}">Approve</button><button class="danger small-btn reject-formator" data-id="${id}">Reject</button></div></article>`;}).join("");}
-el("pendingFormators").addEventListener("click",async e=>{const a=e.target.closest(".approve-formator"),r=e.target.closest(".reject-formator"),btn=a||r;if(!btn||!isLibrarian)return;const id=Number(btn.dataset.id);if(!Number.isSafeInteger(id)||id<=0){alert("Invalid Formator ID. Refresh the page and try again.");return;}const decision=a?"approved":"rejected";if(!confirm((decision==="approved"?"Approve":"Reject")+" this Formator application?"))return;btn.disabled=true;try{const {data,error}=await db.rpc("librarian_review_formator",{p_formator_id:id,p_decision:decision});if(error)throw error;alert(data||"Formator application updated.");await loadPendingFormators();}catch(error){btn.disabled=false;alert("Could not update Formator application: "+error.message);}});
-function updateTotal(){el("totalCopies").value=["goodCopies","damagedCopies","missingCopies"].reduce((n,id)=>n+Math.max(0,Number(el(id).value)||0),0);}
+const dateOnly=v=>{
+  if(!v)return"—";
+  const s=String(v).slice(0,10);
+  const parts=s.split("-");
+  if(parts.length===3){
+    const d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+    if(!Number.isNaN(d.getTime()))return d.toLocaleDateString();
+  }
+  const fallback=new Date(v);
+  return Number.isNaN(fallback.getTime())?"—":fallback.toLocaleDateString();
+};
+const overdue=r=>{
+  if(r.returned_at||!r.due_date)return false;
+  const s=String(r.due_date).slice(0,10);
+  const dueEnd=new Date(s+"T23:59:59");
+  return !Number.isNaN(dueEnd.getTime())&&dueEnd<new Date();
+};
+const setStatus=(id,msg,type="")=>{
+  const node=el(id);
+  if(!node)return;
+  node.textContent=msg||"";
+  node.className="status-msg"+(type?" "+type:"");
+};
+
+function setAccountView(which){
+  ["staffLoginBox","seminarianLoginBox","registerBox","formatorLoginBox","formatorRegisterBox"].forEach(id=>el(id).classList.add("hidden"));
+  if(which)el(which).classList.remove("hidden");
+}
+function showAccountButtons(){
+  ["showStaffLogin","showSemLogin","showRegister","showFormatorLogin","showFormatorRegister"].forEach(id=>el(id).classList.remove("hidden"));
+}
+function hideAccountButtons(){
+  ["showStaffLogin","showSemLogin","showRegister","showFormatorLogin","showFormatorRegister"].forEach(id=>el(id).classList.add("hidden"));
+}
+
+const accountViewMap={
+  showStaffLogin:"staffLoginBox",
+  showSemLogin:"seminarianLoginBox",
+  showRegister:"registerBox",
+  showFormatorLogin:"formatorLoginBox",
+  showFormatorRegister:"formatorRegisterBox"
+};
+Object.keys(accountViewMap).forEach(id=>{
+  el(id).addEventListener("click",()=>{
+    if(currentUser||seminarianId!==null||isFormator)return;
+    setAccountView(accountViewMap[id]);
+  });
+});
+
+function csvDownload(filename,rows){
+  if(!Array.isArray(rows)||!rows.length){alert("There are no records to export.");return;}
+  const keys=Object.keys(rows[0]);
+  const quote=v=>{
+    const str=String(v??"");
+    const safe=/^[=+\-@]/.test(str)?"'"+str:str;
+    return '"'+safe.replace(/"/g,'""')+'"';
+  };
+  const csv=[keys.map(quote).join(","),...rows.map(r=>keys.map(k=>quote(r[k])).join(","))].join("\r\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function loadLibrarianInCharge(){
+  try{
+    const {data,error}=await db.from("library_settings").select("librarian_in_charge").eq("id",true).maybeSingle();
+    if(error)throw error;
+    librarianInChargeName=data?.librarian_in_charge||"Sem. Christian Martinez";
+    el("librarianInCharge").textContent=librarianInChargeName;
+    if(isLibrarian)el("librarianInChargeAdmin").textContent=librarianInChargeName;
+  }catch(error){
+    console.error("Failed to load librarian in charge:",error);
+    el("librarianInCharge").textContent="Could not load name";
+    if(isLibrarian)el("librarianInChargeAdmin").textContent="Could not load name";
+  }
+}
+
+el("editLibrarianName").addEventListener("click",()=>{
+  if(!isLibrarian)return;
+  el("newLibrarianName").value=librarianInChargeName;
+  setStatus("librarianNameMessage","");
+  el("librarianNameEditor").classList.remove("hidden");
+});
+el("cancelLibrarianName").addEventListener("click",()=>{
+  el("librarianNameEditor").classList.add("hidden");
+  setStatus("librarianNameMessage","");
+});
+el("saveLibrarianName").addEventListener("click",async()=>{
+  if(!isLibrarian)return;
+  const name=el("newLibrarianName").value.trim();
+  const btn=el("saveLibrarianName");
+  if(btn.disabled)return;
+  if(name.length<3||name.length>200){
+    setStatus("librarianNameMessage","Enter a name between 3 and 200 characters.","error");
+    return;
+  }
+  btn.disabled=true;
+  setStatus("librarianNameMessage","Saving…");
+  try{
+    const {data,error}=await db.from("library_settings").update({librarian_in_charge:name,updated_at:new Date().toISOString()}).eq("id",true).select("librarian_in_charge").maybeSingle();
+    if(error||!data)throw error||new Error("No settings row updated.");
+    librarianInChargeName=data.librarian_in_charge;
+    el("librarianInCharge").textContent=librarianInChargeName;
+    el("librarianInChargeAdmin").textContent=librarianInChargeName;
+    el("librarianNameEditor").classList.add("hidden");
+    setStatus("librarianNameMessage","Name updated.","success");
+  }catch(error){
+    setStatus("librarianNameMessage","Could not save: "+(error?.message||"Unexpected error"),"error");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+async function loadBooks(){
+  el("catalogue").innerHTML='<p class="muted">Loading catalogue…</p>';
+  try{
+    const {data,error}=await db.rpc("get_book_availability");
+    if(error)throw error;
+    books=Array.isArray(data)?data:[];
+    el("titleCount").textContent=books.length;
+    el("copyCount").textContent=books.reduce((n,b)=>n+Number(b.total_copies||0),0);
+    el("availableCount").textContent=books.reduce((n,b)=>n+Number(b.available_copies||0),0);
+    el("damagedCount").textContent=books.reduce((n,b)=>n+Number(b.damaged_copies||0),0);
+    el("missingCount").textContent=books.reduce((n,b)=>n+Number(b.missing_copies||0),0);
+    if(isLibrarian)fillBookChoices();
+    renderBooks();
+  }catch(error){
+    el("catalogue").innerHTML=`<p class="muted">Could not load catalogue: ${esc(error?.message||"Unexpected error")}</p>`;
+  }
+}
+
+function renderBooks(){
+  const q=el("search").value.trim().toLowerCase();
+  const cat=el("category").value;
+  const found=books.filter(b=>(!cat||b.category===cat)&&[b.title,b.author,b.category,b.shelf_location].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(!found.length){
+    el("catalogue").innerHTML='<p class="muted">No matching books found.</p>';
+    return;
+  }
+  el("catalogue").innerHTML=found.map(b=>{
+    const n=Number(b.available_copies||0);
+    const ok=n>0;
+    const bookId=Number(b.book_id);
+    return `<article class="book"><div class="book-head"><div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author)} · ${esc(b.category||"Uncategorized")}</div><div class="muted">${esc(b.shelf_location||"Shelf not specified")}</div>${isLibrarian?`<div class="actions"><button type="button" class="secondary small-btn edit-book" data-id="${bookId}">Edit</button><button type="button" class="danger small-btn delete-book" data-id="${bookId}">Delete</button></div>`:""}</div><div style="text-align:right"><span class="pill ${ok?"":"out"}">${ok?"Available":"Unavailable"}</span><div class="muted" style="margin-top:6px">${n} available</div></div></div></article>`;
+  }).join("");
+}
+
+el("search").addEventListener("input",renderBooks);
+el("category").addEventListener("change",renderBooks);
+
+el("refresh").addEventListener("click",async()=>{
+  if(refreshInFlight)return;
+  refreshInFlight=true;
+  const btn=el("refresh");
+  btn.disabled=true;
+  try{
+    const tasks=[loadBooks()];
+    if(isLibrarian){
+      tasks.push(loadAllBorrowings(),loadPendingSeminarians(),loadPendingFormators(),loadLibrarianInCharge());
+    }
+    if(isFormator){
+      tasks.push(loadLibrarianInCharge(),loadFormatorData());
+    }
+    if(seminarianId!==null){
+      tasks.push(loadMyBorrowings());
+    }
+    await Promise.all(tasks);
+  }catch(error){
+    alert("Refresh failed: "+(error?.message||"Unexpected error"));
+  }finally{
+    btn.disabled=false;
+    refreshInFlight=false;
+  }
+});
+
+async function showSession(user){
+  if(!user)return;
+  currentUser=user;
+  try{
+    const {data:roleRow,error}=await db.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
+    if(error)throw error;
+    isLibrarian=roleRow?.role==="librarian";
+    isFormator=roleRow?.role==="formator";
+    if(!isLibrarian){
+      alert("This staff login is reserved for Librarian accounts. Formators should use Formator sign in with email and PIN.");
+      await db.auth.signOut();
+      clearStaffSession();
+      return;
+    }
+    seminarianId=null;seminarianName=null;seminarianPin=null;
+    formatorId=null;formatorName=null;formatorPin=null;
+    setAccountView(null);
+    hideAccountButtons();
+    ["seminarianSessionBox","formatorSessionBox","formatorPanel","seminarianPanel"].forEach(id=>el(id).classList.add("hidden"));
+    el("staffBox").classList.remove("hidden");
+    setStatus("staffMessage",`Signed in as ${user.email||"account"}${roleRow?.role?" · "+roleRow.role:""}.`,"success");
+    el("librarianPanel").classList.remove("hidden");
+    el("borrowingPanel").classList.remove("hidden");
+    await Promise.all([loadBooks(),loadAllBorrowings(),loadPendingSeminarians(),loadPendingFormators(),loadLibrarianInCharge()]);
+  }catch(error){
+    alert("Could not verify account session: "+(error?.message||"Unexpected error"));
+  }
+}
+
+function clearStaffSession(){
+  currentUser=null;isLibrarian=false;isFormator=false;
+  ["staffBox","librarianPanel","borrowingPanel","formatorPanel","seminarianPanel"].forEach(id=>el(id).classList.add("hidden"));
+  setStatus("staffMessage","");
+  setStatus("staffLoginMessage","");
+  showAccountButtons();
+  setAccountView(null);
+  resetBookForm();
+  renderBooks();
+}
+
+el("login").addEventListener("click",async()=>{
+  const email=el("email").value.trim();
+  const password=el("password").value;
+  const b=el("login");
+  if(b.disabled)return;
+  if(!email||!password){
+    setStatus("staffLoginMessage","Enter your email and password.","error");
+    return;
+  }
+  b.disabled=true;
+  b.textContent="Signing in…";
+  setStatus("staffLoginMessage","");
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    el("password").value="";
+    await showSession(data.user);
+  }catch(error){
+    setStatus("staffLoginMessage",error?.message||"Sign-in failed.","error");
+  }finally{
+    b.disabled=false;
+    b.textContent="Sign in";
+  }
+});
+
+el("logout").addEventListener("click",async()=>{
+  const btn=el("logout");
+  if(btn.disabled)return;
+  btn.disabled=true;
+  try{
+    const {error}=await db.auth.signOut();
+    if(error)throw error;
+    clearStaffSession();
+  }catch(error){
+    alert("Sign out failed: "+(error?.message||"Unexpected error"));
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+el("registerButton").addEventListener("click",async()=>{
+  const name=el("registerName").value.trim();
+  const pin=el("registerPin").value;
+  const pin2=el("registerPin2").value;
+  const btn=el("registerButton");
+  if(btn.disabled)return;
+  if(name.length<2||!/^\d{6}$/.test(pin)){
+    setStatus("registerMessage","Enter your full name and a 6-digit PIN.","error");
+    return;
+  }
+  if(pin!==pin2){
+    setStatus("registerMessage","The PIN entries do not match.","error");
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent="Submitting…";
+  setStatus("registerMessage","");
+  try{
+    const {data,error}=await db.rpc("seminarian_register",{p_full_name:name,p_pin:pin});
+    if(error)throw error;
+    setStatus("registerMessage",data||"Registration submitted. Wait for librarian approval.","success");
+    el("registerName").value="";
+    el("registerPin").value="";
+    el("registerPin2").value="";
+  }catch(error){
+    setStatus("registerMessage",error?.message||"Could not submit registration.","error");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Submit registration";
+  }
+});
+
+el("seminarianLogin").addEventListener("click",async()=>{
+  const name=el("seminarianLoginName").value.trim();
+  const pin=el("seminarianLoginPin").value;
+  const btn=el("seminarianLogin");
+  if(btn.disabled)return;
+  if(!name||!/^\d{6}$/.test(pin)){
+    setStatus("seminarianLoginMessage","Enter your registered full name and a 6-digit PIN.","error");
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent="Signing in…";
+  setStatus("seminarianLoginMessage","");
+  try{
+    const {data,error}=await db.rpc("seminarian_pin_login",{p_full_name:name,p_pin:pin});
+    if(error||!data?.length)throw error||new Error("Sign-in failed. Check your name and PIN, or wait for approval.");
+    seminarianId=data[0].seminarian_id;
+    seminarianName=data[0].full_name;
+    seminarianPin=pin;
+    currentUser=null;isLibrarian=false;isFormator=false;
+    el("seminarianLoginPin").value="";
+    ["librarianPanel","borrowingPanel","formatorPanel","staffBox","formatorSessionBox"].forEach(id=>el(id).classList.add("hidden"));
+    setAccountView(null);
+    hideAccountButtons();
+    el("seminarianSessionBox").classList.remove("hidden");
+    setStatus("seminarianSessionMessage","Signed in as "+seminarianName,"success");
+    el("seminarianPanel").classList.remove("hidden");
+    el("seminarianMessage").textContent="Signed in as "+seminarianName;
+    await loadMyBorrowings();
+  }catch(error){
+    setStatus("seminarianLoginMessage",error?.message||"Sign-in failed.","error");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Sign in";
+  }
+});
+
+el("seminarianLogout").addEventListener("click",()=>{
+  seminarianId=null;seminarianName=null;seminarianPin=null;
+  el("seminarianPanel").classList.add("hidden");
+  el("seminarianSessionBox").classList.add("hidden");
+  setStatus("seminarianSessionMessage","");
+  setStatus("seminarianLoginMessage","");
+  showAccountButtons();
+  setAccountView(null);
+});
+
+el("formatorRegister").addEventListener("click",async()=>{
+  const name=el("formatorRegisterName").value.trim();
+  const email=el("formatorRegisterEmail").value.trim().toLowerCase();
+  const pin=el("formatorRegisterPin").value;
+  const pin2=el("formatorRegisterPin2").value;
+  const btn=el("formatorRegister");
+  if(btn.disabled)return;
+  if(name.length<3||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{6}$/.test(pin)){
+    setStatus("formatorRegisterMessage","Enter your full name, valid email, and 6-digit PIN.","error");
+    return;
+  }
+  if(pin!==pin2){
+    setStatus("formatorRegisterMessage","The PIN entries do not match.","error");
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent="Submitting…";
+  setStatus("formatorRegisterMessage","");
+  try{
+    const {data,error}=await db.rpc("formator_register",{p_full_name:name,p_email:email,p_pin:pin});
+    if(error)throw error;
+    setStatus("formatorRegisterMessage",data||"Application submitted. Wait for Librarian approval.","success");
+    ["formatorRegisterName","formatorRegisterEmail","formatorRegisterPin","formatorRegisterPin2"].forEach(id=>el(id).value="");
+  }catch(error){
+    setStatus("formatorRegisterMessage",error?.message||"Could not submit application.","error");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Submit registration";
+  }
+});
+
+el("formatorLogin").addEventListener("click",async()=>{
+  const email=el("formatorLoginEmail").value.trim().toLowerCase();
+  const pin=el("formatorLoginPin").value;
+  const btn=el("formatorLogin");
+  if(btn.disabled)return;
+  if(!email||!/^\d{6}$/.test(pin)){
+    setStatus("formatorLoginMessage","Enter your email and 6-digit PIN.","error");
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent="Signing in…";
+  setStatus("formatorLoginMessage","");
+  try{
+    const {data,error}=await db.rpc("formator_pin_login",{p_email:email,p_pin:pin});
+    if(error||!data?.length)throw error||new Error("Sign-in failed. Check your details or wait for approval.");
+    formatorId=data[0].formator_id;
+    formatorName=data[0].full_name;
+    formatorPin=pin;
+    isFormator=true;isLibrarian=false;currentUser=null;
+    seminarianId=null;seminarianName=null;seminarianPin=null;
+    el("formatorLoginPin").value="";
+    ["staffBox","seminarianSessionBox","seminarianPanel","librarianPanel","borrowingPanel"].forEach(id=>el(id).classList.add("hidden"));
+    setAccountView(null);
+    hideAccountButtons();
+    el("formatorSessionBox").classList.remove("hidden");
+    setStatus("formatorSessionMessage","Signed in as "+formatorName+" ("+email+")","success");
+    el("formatorPanel").classList.remove("hidden");
+    await Promise.all([loadBooks(),loadLibrarianInCharge(),loadFormatorData()]);
+  }catch(error){
+    setStatus("formatorLoginMessage",error?.message||"Sign-in failed.","error");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Sign in";
+  }
+});
+
+el("formatorLogout").addEventListener("click",()=>{
+  formatorId=null;formatorName=null;formatorPin=null;isFormator=false;
+  allRecords=[];allSeminarians=[];
+  el("formatorPanel").classList.add("hidden");
+  el("formatorSessionBox").classList.add("hidden");
+  setStatus("formatorSessionMessage","");
+  setStatus("formatorLoginMessage","");
+  showAccountButtons();
+  setAccountView(null);
+});
+
+async function loadPendingSeminarians(){
+  if(!isLibrarian)return;
+  el("pendingSeminarians").innerHTML='<p class="muted">Loading pending registrations…</p>';
+  try{
+    const {data,error}=await db.rpc("librarian_pending_seminarians");
+    if(error)throw error;
+    if(!data?.length){
+      el("pendingSeminarians").innerHTML='<p class="muted">No pending registrations.</p>';
+      return;
+    }
+    el("pendingSeminarians").innerHTML=data.map(p=>{
+      const id=Number(p.seminarian_id);
+      if(!Number.isSafeInteger(id)||id<=0)return "";
+      return `<article class="book"><div class="book-head"><div><h3>${esc(p.full_name)}</h3><div class="muted">Submitted: ${p.registered_at?new Date(p.registered_at).toLocaleString():"—"}</div></div><span class="pill pending">Pending</span></div><div class="actions"><button type="button" class="small-btn approve-seminarian" data-id="${id}">Approve</button><button type="button" class="danger small-btn reject-seminarian" data-id="${id}">Reject</button></div></article>`;
+    }).join("");
+  }catch(error){
+    el("pendingSeminarians").innerHTML=`<p class="muted">Could not load requests: ${esc(error?.message||"Unexpected error")}</p>`;
+  }
+}
+
+el("pendingSeminarians").addEventListener("click",async e=>{
+  const a=e.target.closest(".approve-seminarian");
+  const r=e.target.closest(".reject-seminarian");
+  const btn=a||r;
+  if(!btn||!isLibrarian||btn.disabled)return;
+  const id=Number(btn.dataset.id);
+  if(!Number.isSafeInteger(id)||id<=0){alert("Invalid seminarian ID.");return;}
+  const decision=a?"approved":"rejected";
+  if(!confirm(decision==="approved"?"Approve this seminarian?":"Reject this registration?"))return;
+  btn.disabled=true;
+  try{
+    const {data,error}=await db.rpc("librarian_review_seminarian",{p_seminarian_id:id,p_decision:decision});
+    if(error)throw error;
+    alert(data||"Registration updated.");
+    await loadPendingSeminarians();
+  }catch(error){
+    btn.disabled=false;
+    alert(error?.message||"Could not update registration.");
+  }
+});
+
+async function loadPendingFormators(){
+  if(!isLibrarian)return;
+  el("pendingFormators").innerHTML='<p class="muted">Loading pending Formators…</p>';
+  try{
+    const {data,error}=await db.rpc("librarian_pending_formators");
+    if(error)throw error;
+    if(!data?.length){
+      el("pendingFormators").innerHTML='<p class="muted">No pending Formator applications.</p>';
+      return;
+    }
+    el("pendingFormators").innerHTML=data.map(p=>{
+      const id=Number(p.formator_id??p.id);
+      if(!Number.isSafeInteger(id)||id<=0)return "";
+      return `<article class="book"><div class="book-head"><div><h3>${esc(p.full_name)}</h3><div class="muted">${esc(p.email)} · Submitted: ${p.created_at?new Date(p.created_at).toLocaleString():"—"}</div></div><span class="pill pending">Pending</span></div><div class="actions"><button type="button" class="small-btn approve-formator" data-id="${id}">Approve</button><button type="button" class="danger small-btn reject-formator" data-id="${id}">Reject</button></div></article>`;
+    }).join("");
+  }catch(error){
+    el("pendingFormators").innerHTML=`<p class="muted">Could not load Formator requests: ${esc(error?.message||"Unexpected error")}</p>`;
+  }
+}
+
+el("pendingFormators").addEventListener("click",async e=>{
+  const a=e.target.closest(".approve-formator");
+  const r=e.target.closest(".reject-formator");
+  const btn=a||r;
+  if(!btn||!isLibrarian||btn.disabled)return;
+  const id=Number(btn.dataset.id);
+  if(!Number.isSafeInteger(id)||id<=0){alert("Invalid Formator ID. Refresh the page and try again.");return;}
+  const decision=a?"approved":"rejected";
+  if(!confirm((decision==="approved"?"Approve":"Reject")+" this Formator application?"))return;
+  btn.disabled=true;
+  try{
+    const {data,error}=await db.rpc("librarian_review_formator",{p_formator_id:id,p_decision:decision});
+    if(error)throw error;
+    alert(data||"Formator application updated.");
+    await loadPendingFormators();
+  }catch(error){
+    btn.disabled=false;
+    alert("Could not update Formator application: "+(error?.message||"Unexpected error"));
+  }
+});
+
+function updateTotal(){
+  el("totalCopies").value=["goodCopies","damagedCopies","missingCopies"].reduce((n,id)=>n+Math.max(0,Math.trunc(Number(el(id).value)||0)),0);
+}
 ["goodCopies","damagedCopies","missingCopies"].forEach(id=>el(id).addEventListener("input",updateTotal));
-function resetBookForm(){editingBookId=null;el("bookForm").reset();el("goodCopies").value=1;el("damagedCopies").value=0;el("missingCopies").value=0;updateTotal();el("saveBook").textContent="Save book";el("cancelEdit").classList.add("hidden");el("formMessage").textContent="";}
+
+function resetBookForm(){
+  editingBookId=null;
+  el("bookForm").reset();
+  el("goodCopies").value=1;
+  el("damagedCopies").value=0;
+  el("missingCopies").value=0;
+  updateTotal();
+  el("saveBook").textContent="Save book";
+  el("cancelEdit").classList.add("hidden");
+  setStatus("formMessage","");
+}
 el("cancelEdit").addEventListener("click",resetBookForm);
-el("bookForm").addEventListener("submit",async e=>{e.preventDefault();const good=Number(el("goodCopies").value),damaged=Number(el("damagedCopies").value),missing=Number(el("missingCopies").value);if([good,damaged,missing].some(n=>!Number.isInteger(n)||n<0)){el("formMessage").textContent="Counts must be whole numbers of zero or more.";return;}const btn=el("saveBook"),wasEditing=editingBookId!==null;btn.disabled=true;el("formMessage").textContent="Saving…";const payload={title:el("bookTitle").value.trim(),author:el("bookAuthor").value.trim(),category:el("bookCategory").value,total_copies:good+damaged+missing,good_copies:good,damaged_copies:damaged,missing_copies:missing,shelf_location:el("shelfLocation").value.trim()||null,remarks:el("bookRemarks").value.trim()||null};try{const result=wasEditing?await db.from("books").update(payload).eq("id",editingBookId):await db.from("books").insert(payload);if(result.error)throw result.error;resetBookForm();el("formMessage").textContent=wasEditing?"Book updated.":"Book added.";await loadBooks();}catch(error){el("formMessage").textContent="Could not save: "+error.message;}finally{btn.disabled=false;}});
-el("catalogue").addEventListener("click",async e=>{const del=e.target.closest(".delete-book"),edit=e.target.closest(".edit-book");if(del&&isLibrarian){if(!confirm("Delete this book from the catalogue? A book with borrowing history may be protected."))return;del.disabled=true;try{const {error}=await db.from("books").delete().eq("id",Number(del.dataset.id));if(error)throw error;await loadBooks();}catch(error){del.disabled=false;alert("Could not delete book: "+error.message);}return;}if(edit&&isLibrarian){edit.disabled=true;try{const id=Number(edit.dataset.id),{data:r,error}=await db.from("books").select("id,title,author,category,good_copies,damaged_copies,missing_copies,shelf_location,remarks").eq("id",id).single();if(error)throw error;editingBookId=r.id;el("bookTitle").value=r.title||"";el("bookAuthor").value=r.author||"";el("bookCategory").value=r.category||"";el("goodCopies").value=r.good_copies??0;el("damagedCopies").value=r.damaged_copies??0;el("missingCopies").value=r.missing_copies??0;el("shelfLocation").value=r.shelf_location||"";el("bookRemarks").value=r.remarks||"";updateTotal();el("saveBook").textContent="Update book";el("cancelEdit").classList.remove("hidden");el("formMessage").textContent="Editing selected book.";el("librarianPanel").scrollIntoView({behavior:"smooth"});}catch(error){alert("Could not load book: "+error.message);}finally{edit.disabled=false;}}});
-function fillBookChoices(){const s=el("borrowBook"),prev=s.value;s.innerHTML='<option value="">Choose a book</option>'+books.map(b=>`<option value="${Number(b.book_id)}">${esc(b.title)} — ${Number(b.available_copies||0)} available</option>`).join("");if(prev)s.value=prev;}
-async function loadAllBorrowings(){if(!isLibrarian)return;el("borrowingList").innerHTML='<p class="muted">Loading records…</p>';const {data,error}=await db.from("borrowings").select("id,book_id,seminarian_id,borrower_name,quantity,borrowed_at,due_date,returned_at,remarks").order("borrowed_at",{ascending:false}).limit(1000);if(error){el("borrowingList").innerHTML=`<p class="muted">Could not load records: ${esc(error.message)}</p>`;return;}allRecords=data||[];const ids=[...new Set(allRecords.map(r=>r.seminarian_id).filter(Boolean))],names={};if(ids.length){const {data:people}=await db.from("seminarians").select("id,full_name").in("id",ids);(people||[]).forEach(p=>names[p.id]=p.full_name);}allRecords=allRecords.map(r=>({...r,display_name:names[r.seminarian_id]||r.borrower_name||"Seminarian"}));updateMetrics();renderLibrarianRecords();}
-async function loadFormatorData(){if(!isFormator||formatorId===null||!formatorPin)return;el("formatorDirectory").innerHTML='<p class="muted">Loading seminarian directory…</p>';el("formatorRecords").innerHTML='<p class="muted">Loading borrowing records…</p>';const [peopleResult,recordsResult]=await Promise.all([db.rpc("formator_my_directory",{p_formator_id:formatorId,p_pin:formatorPin}),db.rpc("formator_my_records",{p_formator_id:formatorId,p_pin:formatorPin})]);if(peopleResult.error){el("formatorDirectory").innerHTML=`<p class="muted">Could not load directory: ${esc(peopleResult.error.message)}</p>`;return;}if(recordsResult.error){el("formatorRecords").innerHTML=`<p class="muted">Could not load records: ${esc(recordsResult.error.message)}</p>`;return;}allSeminarians=(peopleResult.data||[]).map(p=>({id:p.seminarian_id,full_name:p.full_name}));allRecords=(recordsResult.data||[]).map(r=>({id:r.borrowing_id,book_id:null,seminarian_id:r.seminarian_id,display_name:r.seminarian_name,book_title:r.book_title,quantity:r.quantity,borrowed_at:r.borrowed_at,due_date:r.due_date,returned_at:r.returned_at,remarks:r.remarks}));updateMetrics();renderFormatorRecords();}
-function updateMetrics(){el("borrowedCount").textContent=allRecords.filter(r=>!r.returned_at).reduce((n,r)=>n+Number(r.quantity||0),0);el("recordCount").textContent=allRecords.length;el("overdueCount").textContent=allRecords.filter(overdue).length;}
-function renderLibrarianRecords(){const q=el("librarianSearch").value.trim().toLowerCase(),bookMap=new Map(books.map(b=>[Number(b.book_id),b.title]));const rows=allRecords.filter(r=>(r.display_name+" "+(bookMap.get(Number(r.book_id))||"")).toLowerCase().includes(q));el("borrowingList").innerHTML=rows.length?rows.map(r=>`<article class="book"><div class="book-head"><div><h3>${esc(r.display_name)}</h3><div class="muted">${esc(bookMap.get(Number(r.book_id))||"Book")} · Qty ${Number(r.quantity)}</div><div class="muted">Borrowed: ${dateOnly(String(r.borrowed_at||"").slice(0,10))} · Due: ${dateOnly(r.due_date)}</div></div><span class="pill ${r.returned_at?"neutral":overdue(r)?"out":""}">${r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed"}</span></div>${r.returned_at?'<span class="muted">Return confirmed.</span>':`<button class="return-book return-action" data-id="${Number(r.id)}">Confirm return</button>`}</article>`).join(""):'<p class="muted">No borrowing records found.</p>';}
-function renderFormatorRecords(){if(!isFormator)return;const q=el("formatorSearch").value.trim().toLowerCase();const people=allSeminarians.filter(p=>p.full_name.toLowerCase().includes(q));el("formatorDirectory").innerHTML=people.length?people.map(p=>{const mine=allRecords.filter(r=>Number(r.seminarian_id)===Number(p.id)),total=mine.reduce((n,r)=>n+Number(r.quantity||0),0),active=mine.filter(r=>!r.returned_at).reduce((n,r)=>n+Number(r.quantity||0),0);const history=mine.length?mine.map(r=>`<div class="book"><div class="book-head"><div><strong>${esc(r.book_title||"Book")}</strong><div class="muted">Quantity: ${Number(r.quantity)} · Borrowed: ${dateOnly(String(r.borrowed_at||"").slice(0,10))} · Due: ${dateOnly(r.due_date)}</div><div class="muted">Returned: ${r.returned_at?new Date(r.returned_at).toLocaleDateString():"Not yet returned"}</div></div><span class="pill ${r.returned_at?"neutral":overdue(r)?"out":""}">${r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed"}</span></div></div>`).join(""):'<p class="muted">No borrowing history.</p>';return `<details class="person-card"><summary>${esc(p.full_name)}</summary><div class="person-meta"><span class="metric-chip"><strong>${total}</strong> total books borrowed</span><span class="metric-chip"><strong>${active}</strong> currently borrowed</span><span class="metric-chip"><strong>${mine.length}</strong> borrowing records</span></div>${history}</details>`;}).join(""):'<p class="muted">No approved seminarians match your search.</p>';const rows=allRecords.filter(r=>(r.display_name+" "+(r.book_title||"")).toLowerCase().includes(q));el("formatorRecords").innerHTML=rows.length?'<div class="table-wrap"><table class="wide"><thead><tr><th>Seminarian</th><th>Book</th><th>Qty</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.display_name)}</td><td>${esc(r.book_title||"Book")}</td><td>${Number(r.quantity)}</td><td>${dateOnly(String(r.borrowed_at||"").slice(0,10))}</td><td>${dateOnly(r.due_date)}</td><td>${r.returned_at?new Date(r.returned_at).toLocaleDateString():"—"}</td><td>${r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed"}</td></tr>`).join("")+'</tbody></table></div>':'<p class="muted">No borrowing records found.</p>';}
-el("formatorSearch").addEventListener("input",renderFormatorRecords);el("librarianSearch").addEventListener("input",renderLibrarianRecords);
-function exportRows(){return allRecords.map(r=>({seminarian:r.display_name,book:r.book_title||books.find(b=>Number(b.book_id)===Number(r.book_id))?.title||"Book",quantity:r.quantity,borrowed:r.borrowed_at,due:r.due_date,returned:r.returned_at,status:r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed",remarks:r.remarks||""}));}
-el("formatorExport").addEventListener("click",()=>csvDownload("formator-borrowing-report.csv",exportRows()));el("borrowingExport").addEventListener("click",()=>csvDownload("library-borrowing-report.csv",exportRows()));
-el("borrowForm").addEventListener("submit",async e=>{e.preventDefault();const qty=Number(el("borrowQuantity").value),bookId=Number(el("borrowBook").value),name=el("borrowerName").value.trim();if(!Number.isInteger(qty)||qty<1||!bookId||!name){el("borrowMessage").textContent="Enter a borrower, choose a book, and enter a valid quantity.";return;}const btn=el("recordBorrow");btn.disabled=true;el("borrowMessage").textContent="Recording…";try{const {data:people,error:peopleError}=await db.from("seminarians").select("id,full_name").ilike("full_name",name).eq("approval_status","approved").limit(2);if(peopleError||!people||people.length!==1)throw peopleError||new Error("No unique approved seminarian found. Check the full name and approval status.");const {data:{user}}=await db.auth.getUser();const {error}=await db.from("borrowings").insert({book_id:bookId,seminarian_id:people[0].id,borrower_name:people[0].full_name,quantity:qty,due_date:el("dueDate").value,remarks:el("borrowRemarks").value.trim()||null,created_by:user?.id||null});if(error)throw error;el("borrowMessage").textContent="Borrowing recorded.";el("borrowForm").reset();el("borrowQuantity").value=1;await loadBooks();await loadAllBorrowings();}catch(error){el("borrowMessage").textContent="Could not record: "+error.message;}finally{btn.disabled=false;}});
-el("borrowingList").addEventListener("click",async e=>{const btn=e.target.closest(".return-book");if(!btn||!isLibrarian)return;if(!confirm("Confirm that this book has been returned?"))return;btn.disabled=true;btn.textContent="Confirming…";try{const {error}=await db.from("borrowings").update({returned_at:new Date().toISOString()}).eq("id",Number(btn.dataset.id)).is("returned_at",null);if(error)throw error;await loadAllBorrowings();await loadBooks();}catch(error){btn.disabled=false;alert("Could not confirm return: "+error.message);}});
-async function loadMyBorrowings(){el("myBorrowings").innerHTML='<p class="muted">Loading your records…</p>';const {data,error}=await db.rpc("seminarian_my_borrowings",{p_seminarian_id:seminarianId,p_pin:seminarianPin});if(error){el("myBorrowings").innerHTML=`<p class="muted">Could not load your history: ${esc(error.message)}</p>`;return;}if(!data?.length){el("myBorrowings").innerHTML='<p class="muted">You have no borrowing history yet.</p>';return;}el("myBorrowings").innerHTML=data.map(r=>`<article class="book"><div class="book-head"><div><h3>${esc(r.book_title)}</h3><div class="muted">Quantity: ${Number(r.quantity)} · Borrowed: ${dateOnly(String(r.borrowed_at||"").slice(0,10))} · Due: ${dateOnly(r.due_date)}</div></div><span class="pill ${r.returned_at?"neutral":overdue(r)?"out":""}">${r.returned_at?"Returned":overdue(r)?"Overdue":"Borrowed"}</span></div></article>`).join("");}
-db.auth.getSession().then(async({data,error})=>{if(error)console.error(error);if(data?.session)await showSession(data.session.user);}).catch(console.error);loadBooks();
-</script>
-</body>
-</html>
+
+el("bookForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!isLibrarian)return;
+  const btn=el("saveBook");
+  if(btn.disabled)return;
+  const title=el("bookTitle").value.trim();
+  const author=el("bookAuthor").value.trim();
+  const category=el("bookCategory").value.trim();
+  const good=Number(el("goodCopies").value);
+  const damaged=Number(el("damagedCopies").value);
+  const missing=Number(el("missingCopies").value);
+  if(!title||!author||!category){
+    setStatus("formMessage","Enter the book title, author, and category.","error");
+    return;
+  }
+  if([good,damaged,missing].some(n=>!Number.isInteger(n)||n<0)){
+    setStatus("formMessage","Counts must be whole numbers of zero or more.","error");
+    return;
+  }
+  const wasEditing=editingBookId!==null;
+  btn.disabled=true;
+  setStatus("formMessage","Saving…");
+  const payload={
+    title,
+    author,
+    category,
+    total_copies:good+damaged+missing,
+    good_copies:good,
+    damaged_copies:damaged,
+    missing_copies:missing,
+    shelf_location:el("shelfLocation").value.trim()||null,
+    remarks:el("bookRemarks").value.trim()||null
+  };
+  try{
+    const result=wasEditing
+      ?await db.from("books").update(payload).eq("id",editingBookId)
+      :await db.from("books").insert(payload);
+    if(result.error)throw result.error;
+    resetBookForm();
+    setStatus("formMessage",wasEditing?"Book updated.":"Book added.","success");
+    await loadBooks();
+  }catch(error){
+    setStatus("formMessage","Could not save: "+(error?.message||"Unexpected error"),"error");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+el("catalogue").addEventListener("click",async e=>{
+  const del=e.target.closest(".delete-book");
+  const edit=e.target.closest(".edit-book");
+  if(del&&isLibrarian&&!del.disabled){
+    const id=Number(del.dataset.id);
+    if(!Number.isSafeInteger(id)||id<=0)return;
+    if(!confirm("Delete this book from the catalogue? A book with borrowing history may be protected."))return;
+    del.disabled=true;
+    try{
+      const {error}=await db.from("books").delete().eq("id",id);
+      if(error)throw error;
+      if(editingBookId===id)resetBookForm();
+      await loadBooks();
+    }catch(error){
+      del.disabled=false;
+      alert("Could not delete book: "+(error?.message||"Unexpected error"));
+    }
+    return;
+  }
+  if(edit&&isLibrarian&&!edit.disabled){
+    const id=Number(edit.dataset.id);
+    if(!Number.isSafeInteger(id)||id<=0)return;
