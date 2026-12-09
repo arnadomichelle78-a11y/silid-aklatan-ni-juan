@@ -1,0 +1,128 @@
+
+(() => {
+  "use strict";
+
+  const button = document.getElementById("installBtn");
+  const status = document.getElementById("installStatus");
+
+  if (!button || !status) return;
+
+  let deferredPrompt = null;
+
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" &&
+      navigator.maxTouchPoints > 1);
+
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  function showInstalled() {
+    button.textContent = "App Installed";
+    button.disabled = true;
+    status.textContent =
+      "Silid Aklatan ni Juan is installed on this device.";
+  }
+
+  if (isStandalone()) showInstalled();
+
+  // Register service worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+      try {
+        await navigator.serviceWorker.register(
+          "./service-worker.js",
+          { scope: "./" }
+        );
+        await navigator.serviceWorker.ready;
+      } catch (error) {
+        console.error("Service worker registration failed:", error);
+      }
+    });
+  }
+
+  // Capture Android/Chrome installation prompt
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+
+    if (!isStandalone()) {
+      button.disabled = false;
+      button.textContent = "Install App";
+      status.textContent = "Ready to install.";
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    showInstalled();
+  });
+
+  // Install button
+  button.addEventListener("click", async () => {
+    if (isStandalone()) {
+      showInstalled();
+      return;
+    }
+
+    // iOS installation instructions
+    if (isIOS) {
+      status.textContent =
+        "Open Safari Share menu and select Add to Home Screen.";
+
+      alert(
+        "To install Silid Aklatan ni Juan on iPhone or iPad:\n\n" +
+        "1. Open this website in Safari.\n" +
+        "2. Tap the Share button.\n" +
+        "3. Select Add to Home Screen.\n" +
+        "4. Tap Add."
+      );
+      return;
+    }
+
+    // Android native installation prompt
+    if (deferredPrompt) {
+      const prompt = deferredPrompt;
+      deferredPrompt = null;
+
+      button.disabled = true;
+
+      try {
+        await prompt.prompt();
+
+        const choice = await prompt.userChoice;
+
+        if (choice.outcome === "accepted") {
+          status.textContent = "Installation accepted.";
+        } else {
+          status.textContent = "Installation was cancelled.";
+        }
+      } catch (error) {
+        console.error("Installation failed:", error);
+        status.textContent =
+          "App installation is currently unavailable. Please try again later.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Install App";
+      }
+
+      return;
+    }
+
+    // No alternative installation choice on Android
+    status.textContent =
+      "App installation is currently unavailable. Please try again later.";
+  });
+
+  // Detect when app opens in installed mode
+  const displayMode = window.matchMedia(
+    "(display-mode: standalone)"
+  );
+
+  if (displayMode.addEventListener) {
+    displayMode.addEventListener("change", (event) => {
+      if (event.matches) showInstalled();
+    });
+  }
+})();
