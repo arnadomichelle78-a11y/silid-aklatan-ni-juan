@@ -25,7 +25,9 @@
       "Silid Aklatan ni Juan is installed on this device.";
   }
 
-  if (isStandalone()) showInstalled();
+  if (isStandalone()) {
+    showInstalled();
+  }
 
   // Register service worker
   if ("serviceWorker" in navigator) {
@@ -35,16 +37,23 @@
           "./service-worker.js",
           { scope: "./" }
         );
+
         await navigator.serviceWorker.ready;
+
+        console.info("Silid Aklatan service worker is ready.");
       } catch (error) {
-        console.error("Service worker registration failed:", error);
+        console.error(
+          "Service worker registration failed:",
+          error
+        );
       }
     });
   }
 
-  // Capture Android/Chrome installation prompt
+  // Detect Android/Chrome native install prompt
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
+
     deferredPrompt = event;
 
     if (!isStandalone()) {
@@ -54,6 +63,7 @@
     }
   });
 
+  // Detect successful installation
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
     showInstalled();
@@ -66,22 +76,24 @@
       return;
     }
 
-    // iOS installation instructions
+    // iPhone and iPad instructions
     if (isIOS) {
       status.textContent =
-        "Open Safari Share menu and select Add to Home Screen.";
+        "In Safari, tap Share, then Add to Home Screen.";
 
       alert(
-        "To install Silid Aklatan ni Juan on iPhone or iPad:\n\n" +
+        "Add Silid Aklatan ni Juan to your iPhone/iPad:\n\n" +
         "1. Open this website in Safari.\n" +
         "2. Tap the Share button.\n" +
-        "3. Select Add to Home Screen.\n" +
-        "4. Tap Add."
+        "3. Scroll and choose Add to Home Screen.\n" +
+        "4. Tap Add.\n\n" +
+        "If Add to Home Screen is missing, make sure you are using Safari."
       );
+
       return;
     }
 
-    // Android native installation prompt
+    // Android native installation
     if (deferredPrompt) {
       const prompt = deferredPrompt;
       deferredPrompt = null;
@@ -93,15 +105,20 @@
 
         const choice = await prompt.userChoice;
 
-        if (choice.outcome === "accepted") {
-          status.textContent = "Installation accepted.";
-        } else {
-          status.textContent = "Installation was cancelled.";
-        }
+        status.textContent =
+          choice && choice.outcome === "accepted"
+            ? "Installation accepted. Follow the browser instructions."
+            : "Installation was cancelled. You can try again from this button.";
+
       } catch (error) {
-        console.error("Installation failed:", error);
+        console.error(
+          "Native installation prompt failed:",
+          error
+        );
+
         status.textContent =
           "App installation is currently unavailable. Please try again later.";
+
       } finally {
         button.disabled = false;
         button.textContent = "Install App";
@@ -110,19 +127,20 @@
       return;
     }
 
-    // No alternative installation choice on Android
     status.textContent =
       "App installation is currently unavailable. Please try again later.";
   });
 
-  // Detect when app opens in installed mode
+  // Detect when app enters standalone mode
   const displayMode = window.matchMedia(
     "(display-mode: standalone)"
   );
 
   if (displayMode.addEventListener) {
     displayMode.addEventListener("change", (event) => {
-      if (event.matches) showInstalled();
+      if (event.matches) {
+        showInstalled();
+      }
     });
   }
 })();
