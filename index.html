@@ -70,15 +70,11 @@ async function loadBooks(){
   const {data,error}=await db.rpc("get_book_availability");
   if(error)throw error;
   books=data||[];
-  // The availability RPC does not include damaged/missing counts; retrieve those
-  // from the books table so the inventory totals are not incorrectly shown as zero.
   const ids=books.map(b=>b.book_id).filter(v=>v!==null&&v!==undefined);
   if(ids.length){
     const stock=await db.from("books").select("id,total_copies,good_copies,damaged_copies,missing_copies").in("id",ids);
-    if(!stock.error){
-      const byId=new Map((stock.data||[]).map(x=>[String(x.id),x]));
-      books=books.map(b=>{const x=byId.get(String(b.book_id));return x?{...b,total_copies:x.total_copies,good_copies:x.good_copies,damaged_copies:x.damaged_copies,missing_copies:x.missing_copies}:b});
-    } else console.warn("Could not load detailed stock counts:",stock.error.message);
+    if(!stock.error){const byId=new Map((stock.data||[]).map(x=>[String(x.id),x]));books=books.map(b=>{const x=byId.get(String(b.book_id));return x?{...b,total_copies:x.total_copies,good_copies:x.good_copies,damaged_copies:x.damaged_copies,missing_copies:x.missing_copies}:b})}
+    else console.warn("Could not load detailed stock counts:",stock.error.message);
   }
   $("titleCount").textContent=books.length;
   $("copyCount").textContent=books.reduce((n,b)=>n+(+b.total_copies||0),0);
@@ -95,7 +91,7 @@ $("editLibName").onclick=()=>{$("libNameInput").value=librarianName;$("libNameEd
 $("saveLibName").onclick=()=>runButton($("saveLibName"),async()=>{let name=$("libNameInput").value.trim();if(name.length<3)throw Error("Enter a valid name.");let {data,error}=await db.from("library_settings").update({librarian_in_charge:name,updated_at:new Date().toISOString()}).eq("id",true).select().maybeSingle();if(error)throw error;if(!data)throw Error("No settings row was updated.");await loadLibrarianName();$("libNameEdit").classList.add("hidden");msg("libNameMsg","Name updated.","success")});
 async function loadPendingSem(){let {data,error}=await db.rpc("librarian_pending_seminarians");if(error)throw error;$("pendingSem").innerHTML=data?.length?data.map(p=>`<article class="book"><strong>${esc(p.full_name)}</strong><div class="muted">Submitted: ${p.registered_at?new Date(p.registered_at).toLocaleString():"—"}</div><div class="actions"><button class="small" data-action="seminarian" data-id="${p.seminarian_id}" data-decision="approved" type="button">Approve</button><button class="danger small" data-action="seminarian" data-id="${p.seminarian_id}" data-decision="rejected" type="button">Reject</button></div></article>`).join(""):'<p class="muted">No pending seminarian applications.</p>'}
 async function loadPendingForm(){let {data,error}=await db.rpc("librarian_pending_formators");if(error)throw error;$("pendingForm").innerHTML=data?.length?data.map(p=>`<article class="book"><strong>${esc(p.full_name)}</strong><div class="muted">${esc(p.email||"")}</div><div class="actions"><button class="small" data-action="formator" data-id="${p.formator_id??p.id}" data-decision="approved" type="button">Approve</button><button class="danger small" data-action="formator" data-id="${p.formator_id??p.id}" data-decision="rejected" type="button">Reject</button></div></article>`).join(""):'<p class="muted">No pending formator applications.</p>'}
-async function loadApproved(){let [s,f]=await Promise.all([db.rpc("librarian_approved_seminarians"),db.rpc("librarian_approved_formators")]);if(s.error)throw s.error;if(f.error)throw f.error;$("approvedSem").innerHTML=(s.data||[]).map(p=>`<p>${esc(p.full_name)}</p>`).join("")||'<p class="muted">No approved seminarians.</p>';$("approvedForm").innerHTML=(f.data||[]).map(p=>`<p>${esc(p.full_name)} · ${esc(p.email||"")}</p>`).join("")||'<p class="muted">No approved formators.</p>'}
+async function loadApproved(){let [s,f]=await Promise.all([db.rpc("librarian_approved_seminarians"),db.rpc("librarian_approved_formators")]);if(s.error)throw s.error;if(f.error)throw f.error;$("approvedSem").innerHTML=(s.data||[]).map(p=>`<p>${esc(p.full_name)}</p>`).join("")||'<p class="muted">No approved seminarians.</p>';$ ("approvedForm").innerHTML=(f.data||[]).map(p=>`<p>${esc(p.full_name)} · ${esc(p.email||"")}</p>`).join("")||'<p class="muted">No approved formators.</p>'}
 async function loadPendingBorrows(){let {data,error}=await db.rpc("librarian_pending_borrow_requests");if(error)throw error;$("pendingBorrows").innerHTML=data?.length?data.map(r=>{let id=r.id??r.borrowing_id;return `<article class="book"><strong>${esc(r.book_title)}</strong><div>${esc(r.borrower_name)} · Qty ${r.quantity} · Due ${dateOnly(r.due_date)}</div><div class="actions"><button class="small" data-action="borrow" data-id="${id}" data-decision="approved" type="button">Approve</button><button class="danger small" data-action="borrow" data-id="${id}" data-decision="rejected" type="button">Reject</button></div></article>`}).join(""):'<p class="muted">No pending borrow requests.</p>'}
 async function loadPendingReturns(){let {data,error}=await db.rpc("librarian_pending_return_requests");if(error)throw error;$("pendingReturns").innerHTML=data?.length?data.map(r=>`<article class="book"><strong>${esc(r.book_title)}</strong><div>${esc(r.borrower_name)} · Qty ${r.quantity} · Borrowed ${dateOnly(r.borrowed_at)}</div><button class="small" data-action="return" data-id="${r.id??r.borrowing_id}" type="button">Confirm physical return</button></article>`).join(""):'<p class="muted">No return requests awaiting confirmation.</p>'}
 async function loadAllBorrowings(){if(!isLibrarian)return;let {data,error}=await db.from("borrowings").select("id,book_id,seminarian_id,borrower_name,quantity,borrowed_at,due_date,returned_at,remarks,workflow_status,created_at").order("created_at",{ascending:false}).limit(1000);if(error)throw error;let rows=data||[],ids=[...new Set(rows.map(r=>r.seminarian_id).filter(Boolean))],names={};if(ids.length){let p=await db.from("seminarians").select("id,full_name").in("id",ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>names[x.id]=x.full_name)}allRecords=rows.map(r=>({...r,display_name:names[r.seminarian_id]||r.borrower_name||"Seminarian",book_title:books.find(b=>+b.book_id===+r.book_id)?.title||"Book"}));renderLibRecords();updateMetrics()}
@@ -122,11 +118,7 @@ $("libSearch").oninput=renderLibRecords;
 async function loadMyBorrowings(){
   if(seminarianId===null||!seminarianPin)return;
   let result=await db.rpc("seminarian_my_borrowings_with_status",{p_seminarian_id:seminarianId,p_pin:seminarianPin});
-  // Backward-compatible fallback to the existing RPC if the status-enhanced RPC
-  // has not yet been created in the Supabase project.
-  if(result.error && /seminarian_my_borrowings_with_status|function .* does not exist|schema cache/i.test(result.error.message||"")){
-    result=await db.rpc("seminarian_my_borrowings",{p_seminarian_id:seminarianId,p_pin:seminarianPin});
-  }
+  if(result.error&&/seminarian_my_borrowings_with_status|function .* does not exist|schema cache/i.test(result.error.message||""))result=await db.rpc("seminarian_my_borrowings",{p_seminarian_id:seminarianId,p_pin:seminarianPin});
   if(result.error)throw result.error;
   const data=result.data||[];
   $("myBorrowings").innerHTML=data.length?data.map(r=>{let s=r.workflow_status||(r.returned_at?"returned":"borrowed");return `<article class="book"><div class="bookhead"><div><h3>${esc(r.book_title)}</h3><div class="muted">Quantity ${r.quantity} · Due ${dateOnly(r.due_date)}</div><div class="muted">Borrowed ${dateOnly(r.borrowed_at)}${r.returned_at?" · Returned "+dateOnly(r.returned_at):""}</div></div>${statusPill(s)}</div>${s==="borrowed"?`<button class="small" data-sem-return="${r.borrowing_id}" type="button">Request return</button>`:""}</article>`}).join(""):'<p class="muted">No borrowing history yet.</p>'
@@ -155,65 +147,7 @@ $("exportLib").onclick=()=>csvDownload("library-borrowing-report.csv",exportRows
 $("refresh").onclick=()=>runButton($("refresh"),async()=>{await loadBooks();if(isLibrarian)await refreshLibrarian();if(seminarianId!==null)await loadMyBorrowings();if(isFormator){await loadLibrarianName();await loadFormatorData()}});
 db.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)setTimeout(()=>librarianSession(session.user).catch(e=>alert(safeError(e))),0);else if(!session?.user&&currentUser){currentUser=null;isLibrarian=false;$("libPanel").classList.add("hidden");$("staffSession").classList.add("hidden");accountButtons(true)}});
 (async()=>{try{let {data,error}=await db.auth.getSession();if(error)throw error;if(data?.session?.user)await librarianSession(data.session.user);else await loadBooks()}catch(e){console.error(e);$("catalogue").textContent="Could not connect to library: "+safeError(e)}})();
-
-// Install button stays visible independently of the sign-in buttons.
-// Supported browsers show their native install prompt; iOS and unsupported
-// browsers receive the appropriate Add to Home Screen instructions.
-let deferredInstallPrompt=null;
-const installBtn=$("installBtn"),installStatus=$("installStatus");
-const standaloneQuery=window.matchMedia("(display-mode: standalone)");
-function appIsInstalled(){return standaloneQuery.matches||window.navigator.standalone===true}
-function showInstalledState(){installBtn.textContent="App Installed";installBtn.disabled=true;installStatus.textContent="This app is already installed on this device."}
-if(appIsInstalled())showInstalledState();
-window.addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault();
-  deferredInstallPrompt=e;
-  if(!appIsInstalled()){installBtn.textContent="Install App";installBtn.disabled=false;installStatus.textContent="Ready to install on this device."}
-});
-window.addEventListener("appinstalled",()=>{
-  deferredInstallPrompt=null;
-  showInstalledState();
-});
-installBtn.addEventListener("click",async()=>{
-  if(appIsInstalled()){showInstalledState();return}
-  if(deferredInstallPrompt){
-    const promptEvent=deferredInstallPrompt;
-    deferredInstallPrompt=null;
-    installBtn.disabled=true;
-    try{
-      await promptEvent.prompt();
-      const choice=await promptEvent.userChoice;
-      if(choice?.outcome==="accepted"){
-        installStatus.textContent="Installation accepted. Follow the browser's instructions.";
-      }else{
-        installStatus.textContent="Installation was cancelled. You can try again from the browser menu.";
-      }
-    }catch(error){
-      installStatus.textContent="The browser could not open the install prompt. Use the browser menu instead.";
-      console.warn("Install prompt:",error);
-    }finally{
-      installBtn.disabled=false;
-      installBtn.textContent="Install App";
-    }
-    return;
-  }
-  const ua=navigator.userAgent||"";
-  const isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(isIOS){
-    installStatus.textContent="On iPhone/iPad: tap Share, then Add to Home Screen.";
-    alert("To install Silid Aklatan ni Juan on iPhone/iPad:\n\n1. Open this website in Safari.\n2. Tap the Share button.\n3. Choose 'Add to Home Screen'.\n4. Tap Add.");
-  }else{
-    installStatus.textContent="Open your browser menu and choose Install app or Add to Home screen.";
-    alert("Your browser has not provided an automatic install prompt.\n\nOpen the browser menu (usually ⋮) and choose 'Install app' or 'Add to Home screen'. If that option is unavailable, check that the site is served over HTTPS and that manifest.json, its icons, and service-worker.js are valid.");
-  }
-});
-if("serviceWorker"in navigator){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./service-worker.js",{scope:"./"})
-      .then(()=>console.info("Service worker registered."))
-      .catch(e=>console.warn("Service worker registration failed:",e));
-  });
-}
 </script>
+<script src="./install.js"></script>
 </body>
 </html>
